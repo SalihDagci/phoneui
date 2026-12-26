@@ -41,14 +41,15 @@ Telefonundan (iPhone / Android / Tablet / Tarayıcı) aynı Wi-Fi ağı üzerind
 
 Bu klasörü `.zip` yapıp başka bir Windows 10/11 bilgisayara gönderebilirsin. Hiç teknik bilgisi olmayan bir kullanıcı bile 3 dosya ile her şeyi yönetebilir:
 
-1. **`Setup.exe` (İlk Kurulum Sihirbazı):**
-   * **Adım 1:** Sistem kontrolü yapar; `Node.js` kurulu değilse tek tıkla (`winget`) otomatik kurulum imkanı sunar.
+1. **`Setup.bat` (İlk Kurulum Sihirbazı — Çift Tıkla):**
+   * İlk çalıştırmada `Setup.exe`, `Edit.exe` ve `helper.exe` dosyalarını doğrudan kendi bilgisayarındaki Windows `.NET` derleyicisiyle kaynak koddan oluşturur (böylece GitHub/ZIP indirmelerinde imzasız `.exe` kaynaklı yanlış virüs uyarıları oluşmaz) ve kurulum sihirbazını açar.
+   * **Adım 1:** Sistem kontrolü yapar; `Node.js` kurulu değilse tek tıkla (`winget`) otomatik kurulum başlatır ve bitince ekranı yeniler.
    * **Adım 2:** Bilgisayarın yerel IP'sini otomatik bulur, **Statik IP tanımlı mı?** diye sorar ve tanımlı değilse adım adım nasıl sabitleneceğini gösterir (tek tıkla Windows Ağ Ayarları'nı açar).
    * **Adım 3:** **Windows açılışında otomatik başlatma**, **Windows Güvenlik Duvarı (Firewall) izni**, **Masaüstü kısayolları** ve **Port** seçimini yapar.
-   * **Adım 4:** Telefondan girilecek `http://<IP>:<PORT>` adresini gösterir ve servisi başlatır.
+   * **Adım 4:** Telefondan girilecek `http://<IP>:<PORT>` adresini gösterir, servisi başlatır ve tarayıcıda açar.
 2. **`Start.bat` (Manuel Başlatma):**
    * Servis kapalıysa veya elle yeniden başlatmak istersen çalıştır; otomatik olarak güncel yerel IP adresini ve portu ekrana yazar.
-3. **`Edit.exe` (Ayarlar & Servis Yönetimi):**
+3. **`Edit.bat` / `Edit.exe` (Ayarlar & Servis Yönetimi):**
    * Windows Forms arayüzüyle servisi **Başlat / Durdur / Yeniden Başlat**, **Windows otomatik başlatmayı aç/kapat**, **IP / Port değiştir**, **Güvenlik Duvarı izni ekle** ve **PIN değiştir/sıfırla** işlemlerini tek pencereden yapmanı sağlar.
 
 ### Telefondan İlk Bağlantı

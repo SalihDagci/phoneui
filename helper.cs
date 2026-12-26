@@ -8,10 +8,18 @@ using System.IO;
 using System.Linq;
 using System.Management;
 using System.Net.NetworkInformation;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
+
+[assembly: AssemblyTitle("PhoneUi Host Helper")]
+[assembly: AssemblyDescription("Windows local hardware and input bridge for PhoneUi")]
+[assembly: AssemblyProduct("PhoneUi")]
+[assembly: AssemblyCompany("PhoneUi")]
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.0.0")]
 
 namespace PhoneUiHelper
 {

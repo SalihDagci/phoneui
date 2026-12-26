@@ -5,8 +5,16 @@ using System.Drawing;
 using System.IO;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
+
+[assembly: AssemblyTitle("PhoneUi Setup Wizard")]
+[assembly: AssemblyDescription("Interactive setup wizard for PhoneUi")]
+[assembly: AssemblyProduct("PhoneUi")]
+[assembly: AssemblyCompany("PhoneUi")]
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.0.0")]
 
 namespace PhoneUiSetup
 {

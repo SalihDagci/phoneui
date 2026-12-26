@@ -4,9 +4,16 @@ cd /d "%~dp0"
 
 where node >nul 2>&1
 if errorlevel 1 (
-  echo [HATA] Node.js kurulu degil! Lutfen once Setup.exe dosyasini calistirin.
+  echo [HATA] Node.js kurulu degil! Lutfen once Setup.bat dosyasini calistirin.
   pause
   exit /b 1
+)
+
+if not exist "%~dp0helper.exe" (
+  set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+  if not exist "%CSC%" set "CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
+  echo helper.exe derleniyor...
+  "%CSC%" /nologo /optimize /out:"%~dp0helper.exe" /r:System.Web.Extensions.dll /r:System.Management.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll "%~dp0helper.cs"
 )
 
 if exist phoneui.pid (
