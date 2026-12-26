@@ -88,5 +88,6 @@ Teknik detaylar için [ARCHITECTURE.md](ARCHITECTURE.md) dosyasına bakabilirsin
 
 ## Güvenlik & Şeffaflık
 
+* **VirusTotal Tarama Sonucu:** [VirusTotal Raporunu Görüntüle](https://www.virustotal.com/gui/file/6dd1e1db99fb7874caaee1fb8c129945a1c9763dbf082320491354399658150a)
 * **Sıfır Hazır `.exe`:** GitHub deposu ve ZIP paketi önceden derlenmiş hiçbir `.exe` içermez; tüm ikili dosyalar [Setup.bat](Setup.bat) çalıştırıldığında kendi bilgisayarınızdaki Windows `.NET` derleyicisiyle açık kaynak `.cs` dosyalarından üretilir.
 * **Yerel Ağ & PIN Koruması:** Yalnızca yerel Wi-Fi ağınızda çalışır ve iPhone tarzı 4 haneli PIN doğrulaması olmadan hiçbir komut kabul etmez.
