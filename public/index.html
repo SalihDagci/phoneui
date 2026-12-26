@@ -1,0 +1,4271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PhoneUi" />
+  <meta name="theme-color" content="#06080d" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>PhoneUi</title>
+  <style>
+    :root {
+      --bg: #06080d;
+      --glass: rgba(255, 255, 255, 0.055);
+      --glass-strong: rgba(20, 25, 36, 0.85);
+      --glass-hover: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --sub: #94a3b8;
+      --dim: #64748b;
+      --blue: #3b82f6;
+      --blue-glow: rgba(59, 130, 246, 0.32);
+      --indigo: #6366f1;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --radius-xl: clamp(16px, 2.4vw, 24px);
+      --radius-lg: clamp(13px, 1.8vw, 18px);
+      --gap: clamp(7px, 1.2dvh, 13px);
+      --pad-card: clamp(9px, 1.4dvh, 15px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      overscroll-behavior: none;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(60% 45% at 15% 5%, rgba(59, 130, 246, 0.15), transparent 70%),
+        radial-gradient(55% 40% at 88% 12%, rgba(139, 92, 246, 0.12), transparent 70%),
+        radial-gradient(50% 50% at 50% 100%, rgba(16, 185, 129, 0.06), transparent 75%);
+    }
+
+    svg.ico {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+    svg.ico-fill {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      stroke: none;
+      flex-shrink: 0;
+    }
+
+    /* App Shell */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 1380px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding:
+        max(8px, calc(env(safe-area-inset-top) + 4px))
+        max(12px, env(safe-area-inset-right), clamp(12px, 2.5vw, 24px))
+        max(8px, calc(env(safe-area-inset-bottom) + 4px))
+        max(12px, env(safe-area-inset-left), clamp(12px, 2.5vw, 24px));
+      gap: var(--gap);
+    }
+
+    /* Unified Top-Left Power + Navigation Rail (with Green Light at Top of Nav) */
+    .nav-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      width: 100%;
+    }
+
+    .power-trigger {
+      width: clamp(38px, 5.4dvh, 44px);
+      height: clamp(38px, 5.4dvh, 44px);
+      border-radius: 15px;
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      background: rgba(239, 68, 68, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      color: #fca5a5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform .12s, background .15s;
+    }
+    .power-trigger:active {
+      transform: scale(0.92);
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .dock {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 3px;
+      padding: 4px 5px 5px;
+      border-radius: 18px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border-hi);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+    }
+
+    /* Green Connection Light at the Very Top of Kumanda / Touchpad Menu */
+    .dock-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 1px 6px 2px;
+    }
+    .pulse-dot {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+      flex-shrink: 0;
+      transition: background .25s, box-shadow .25s;
+    }
+    .pulse-dot.on {
+      background: var(--green);
+      box-shadow: 0 0 9px var(--green);
+    }
+    .pulse-dot.on::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1.5px solid var(--green);
+      opacity: 0.45;
+      animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes ping {
+      75%, 100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .dock-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .dock-btn {
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      border-radius: 13px;
+      padding: clamp(5px, 0.9dvh, 8px) 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: clamp(10.5px, 2.7vw, 13.5px);
+      font-weight: 600;
+      min-width: 0;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .18s, color .18s, transform .1s;
+    }
+    @media (max-width: 460px) and (orientation: portrait) {
+      .dock-btn {
+        flex-direction: column;
+        gap: 2px;
+        padding: 5px 2px;
+        font-size: 10.5px;
+      }
+      .dock-btn svg.ico {
+        width: 16px;
+        height: 16px;
+      }
+    }
+    .dock-btn:active { transform: scale(0.96); }
+    .dock-btn.active {
+      background: rgba(59, 130, 246, 0.24);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.42);
+    }
+    .dock-btn.active svg.ico { color: #60a5fa; }
+
+    /* Main Content Container */
+    main {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.14) transparent;
+    }
+    /* Non-scrollable Kumanda Mode */
+    main.locked-fit {
+      overflow: hidden !important;
+    }
+    main::-webkit-scrollbar { width: 5px; }
+    main::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: var(--gap);
+    }
+    .view.active { display: flex; }
+
+    /* KUMANDA VIEW: Always 100% viewport fit, ZERO vertical scroll */
+    #view-ctrl.active {
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .ctrl-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      min-height: 0;
+      min-width: 0;
+    }
+    .ctrl-col.grow {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      min-width: 0;
+    }
+
+    /* Glass Card Surface */
+    .surface {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 8px 24px -12px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-xl);
+      padding: var(--pad-card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      min-width: 0;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: clamp(5px, 0.9dvh, 9px);
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+    .sec-title {
+      font-size: clamp(10.5px, 1.3vmin, 12px);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--sub);
+    }
+    .sec-badge {
+      font-size: clamp(9.5px, 1.2vmin, 11px);
+      color: var(--dim);
+      font-weight: 500;
+    }
+
+    /* Compact Capsule Sliders (Ana Ses & Parlaklık) */
+    .sliders-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(6px, 0.9dvh, 9px);
+      flex-shrink: 0;
+    }
+    .capsule-slider {
+      position: relative;
+      width: 100%;
+      height: clamp(38px, 5.4dvh, 50px);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+    .capsule-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 50%;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.44), rgba(99, 102, 241, 0.64));
+      transition: width .06s linear, background .2s;
+      pointer-events: none;
+    }
+    .capsule-slider.amber .capsule-fill {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.36), rgba(251, 191, 36, 0.62));
+    }
+    .capsule-slider.muted .capsule-fill {
+      background: rgba(239, 68, 68, 0.25);
+    }
+    .capsule-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 13px;
+      pointer-events: none;
+      gap: 8px;
+    }
+    .capsule-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .capsule-icon {
+      width: clamp(26px, 3.8dvh, 32px);
+      height: clamp(26px, 3.8dvh, 32px);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .capsule-label {
+      font-size: clamp(12.5px, 1.55vmin, 14px);
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+    .capsule-val {
+      font-size: clamp(12.5px, 1.6vmin, 14.5px);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* Bento Toggle Tiles (Hoparlör & Mikrofon) */
+    .bento-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+      flex-shrink: 0;
+    }
+    .tile {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      height: clamp(42px, 6dvh, 54px);
+      padding: 0 11px;
+      border-radius: var(--radius-lg);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      text-align: left;
+      min-width: 0;
+      cursor: pointer;
+      transition: transform .1s, background .18s, border-color .18s;
+    }
+    .tile:active { transform: scale(0.96); }
+    .tile-ico {
+      width: clamp(28px, 4dvh, 34px);
+      height: clamp(28px, 4dvh, 34px);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tile-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .tile-name {
+      font-size: clamp(12px, 1.5vmin, 13.5px);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tile-state {
+      font-size: clamp(10px, 1.25vmin, 11.5px);
+      color: var(--sub);
+    }
+    .tile.state-live { background: rgba(16, 185, 129, 0.11); border-color: rgba(16, 185, 129, 0.32); }
+    .tile.state-live .tile-ico { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; }
+    .tile.state-live .tile-state { color: #6ee7b7; }
+    .tile.state-muted { background: rgba(239, 68, 68, 0.13); border-color: rgba(239, 68, 68, 0.36); }
+    .tile.state-muted .tile-ico { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .tile.state-muted .tile-state { color: #fca5a5; }
+
+    /* Compact Audio Output Device Dropdown */
+    .audio-dev-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: clamp(34px, 4.6dvh, 40px);
+      padding: 0 11px;
+      border-radius: 13px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+      min-width: 0;
+    }
+    .audio-dev-bar svg.ico {
+      width: 15px;
+      height: 15px;
+      color: #60a5fa;
+    }
+    .audio-dev-select {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: clamp(11.5px, 1.45vmin, 13px);
+      font-weight: 600;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 18px;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+    .audio-dev-select option {
+      background: #111827;
+      color: #f8fafc;
+    }
+    .audio-dev-chev {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+    }
+
+    /* ============================================================
+       INLINE MIXER INSIDE KUMANDA (BELOW SPEAKER & MIC, FLEX-FIT)
+       ============================================================ */
+    .mixer-surface {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(8px, 1.2dvh, 13px);
+    }
+    .mixer-strip {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 1px;
+    }
+    .mixer-strip::-webkit-scrollbar { height: 4px; }
+    .mixer-strip::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 99px; }
+
+    .app-mixer-card {
+      flex: 1 0 clamp(72px, 20vw, 96px);
+      max-width: 120px;
+      height: 100%;
+      min-height: 0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: clamp(6px, 1dvh, 10px) 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(4px, 0.7dvh, 7px);
+      transition: opacity .25s ease, filter .25s ease, background .25s ease;
+    }
+    .app-mixer-card.is-hidden {
+      opacity: 0.33;
+      filter: grayscale(0.9);
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+    .app-mixer-card.is-hidden .app-head-v,
+    .app-mixer-card.is-hidden .ios-vbar,
+    .app-mixer-card.is-hidden .ios-mute-pill {
+      pointer-events: none;
+    }
+
+    .app-head-v {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .app-squircle {
+      width: clamp(22px, 3.2dvh, 28px);
+      height: clamp(22px, 3.2dvh, 28px);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 3px;
+    }
+    .app-squircle img { width: 100%; height: 100%; object-fit: contain; }
+    .app-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-transform: capitalize;
+    }
+
+    /* iPhone Control Center Vertical Volume Bar (Auto-sizing to card height) */
+    .ios-vbar {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 46px;
+      width: clamp(48px, 12.5vw, 62px);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      touch-action: none;
+      cursor: ns-resize;
+      transform-origin: center center;
+      transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), background .2s;
+    }
+    .ios-vbar.dragging {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+    .ios-vfill {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 50%;
+      background: #ffffff;
+      pointer-events: none;
+      transition: height .06s linear, background .2s ease;
+    }
+    .ios-vbar.dragging .ios-vfill { transition: background .2s ease; }
+    .ios-vbar.muted .ios-vfill { background: rgba(255, 255, 255, 0.22); }
+
+    .ios-vpct {
+      position: absolute;
+      top: 7px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, 0.88);
+      pointer-events: none;
+      z-index: 2;
+      transition: color .15s ease;
+    }
+    .ios-vbar.top-dark:not(.muted) .ios-vpct { color: #0f172a; }
+
+    .ios-vico {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.92);
+      pointer-events: none;
+      z-index: 2;
+      transition: color .15s ease;
+    }
+    .ios-vbar.bot-dark:not(.muted) .ios-vico { color: #0f172a; }
+    .ios-vbar.muted .ios-vico { color: #fca5a5; }
+
+    .mixer-foot {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .ios-mute-pill {
+      flex: 1;
+      min-width: 0;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .ios-mute-pill:active { transform: scale(0.94); }
+    .ios-mute-pill.on { background: rgba(255, 255, 255, 0.92); border-color: #fff; color: #0f172a; }
+    .ios-mute-pill.muted { background: rgba(239, 68, 68, 0.22); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+    .ios-eye-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    .ios-eye-btn:active { transform: scale(0.9); }
+    .app-mixer-card.is-hidden .ios-eye-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #fff;
+    }
+
+    .empty-mixer {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--dim);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      padding: 8px;
+    }
+
+    /* Compact Media & Shortcuts (Fitted for Zero-Scroll Kumanda) */
+    .media-deck { display: flex; flex-direction: column; gap: 6px; }
+    .media-main {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 1fr;
+      gap: 7px;
+      align-items: center;
+    }
+    .m-btn {
+      height: clamp(36px, 4.8dvh, 46px);
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: clamp(11.5px, 1.45vmin, 13.5px);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .m-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.16); }
+    .m-btn.play {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.34), rgba(99, 102, 241, 0.38));
+      border-color: rgba(99, 102, 241, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .media-sub {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .m-pill {
+      height: clamp(28px, 3.8dvh, 36px);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: clamp(10.5px, 1.3vmin, 12px);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .m-pill:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.13); color: #fff; }
+
+    .sc-surface {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      flex: 1;
+    }
+    .sc-btn {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: clamp(32px, 4.4dvh, 44px);
+      padding: 4px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: clamp(10.5px, 1.35vmin, 12.5px);
+      font-weight: 600;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .sc-btn svg.ico { width: 15px; height: 15px; color: #93c5fd; }
+    .sc-btn:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.15); }
+    .sc-btn.accent { background: rgba(59, 130, 246, 0.16); border-color: rgba(59, 130, 246, 0.38); }
+    .sc-btn.warn svg.ico { color: #fca5a5; }
+    .sc-btn.warn { background: rgba(239, 68, 68, 0.09); border-color: rgba(239, 68, 68, 0.24); color: #fecaca; }
+
+    /* ============================================================
+       TOUCHPAD VIEW: LIVE SCREEN (ZOOMABLE) + SEPARATE TOUCHPAD + OSK
+       ============================================================ */
+    .screen-card {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .screen-card.fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 88;
+      border-radius: 0;
+      background: rgba(6, 8, 13, 0.98);
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+    .screen-card.fullscreen .screen-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .screen-card.fullscreen .screen-stage {
+      flex: 1;
+      height: auto !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
+      min-height: 0;
+    }
+
+    .screen-body { display: flex; flex-direction: column; gap: 8px; }
+    .screen-card.closed .screen-body { display: none; }
+
+    .pad-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mon-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .mon-bar::-webkit-scrollbar { display: none; }
+
+    .pill-toggle {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--sub);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill-toggle:active { transform: scale(0.95); }
+    .pill-toggle.on { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.42); color: #6ee7b7; }
+    .pill-toggle.off { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.38); color: #fca5a5; }
+    .pill-toggle.blue { background: rgba(59, 130, 246, 0.22); border-color: rgba(59, 130, 246, 0.45); color: #fff; }
+    .live-led { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .sens-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .sens-btn {
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sens-btn.active { background: rgba(59, 130, 246, 0.34); color: #fff; }
+
+    .screen-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: clamp(180px, 34dvh, 380px);
+      border-radius: var(--radius-lg);
+      background: #030407;
+      border: 1px solid var(--border-hi);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .screen-zoom-layer {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .screen-mirror-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+    .fps-badge {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      z-index: 3;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(6, 8, 13, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .zoom-hint-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      z-index: 3;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(6, 8, 13, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 10px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    /* Separate Touchpad Card (Fills remaining height under PC Screen) */
+    #view-pad.active {
+      min-height: 100%;
+    }
+    .pad-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1 1 auto;
+    }
+    .trackpad {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: clamp(175px, 26dvh, 280px);
+      border-radius: var(--radius-lg);
+      background-color: rgba(255, 255, 255, 0.03);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid var(--border-hi);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      touch-action: none;
+      cursor: crosshair;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: border-color .15s, box-shadow .15s, background-color .15s;
+    }
+    .trackpad.dragging {
+      border-color: rgba(96, 165, 250, 0.72);
+      background-color: rgba(59, 130, 246, 0.07);
+      box-shadow: inset 0 0 32px rgba(59, 130, 246, 0.22);
+    }
+    .pad-hint {
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: rgba(255, 255, 255, 0.24);
+      font-size: clamp(11px, 1.4vmin, 12.5px);
+      font-weight: 500;
+      text-align: center;
+      padding: 12px;
+    }
+    .touch-glow {
+      position: absolute;
+      z-index: 4;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.45) 0%, transparent 70%);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      transition: transform .15s ease-out, opacity .2s;
+      opacity: 0;
+    }
+    .touch-glow.active { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+
+    .mouse-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .clk-btn {
+      height: clamp(40px, 5.8vmin, 46px);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.065);
+      color: var(--text);
+      font-size: clamp(12.5px, 1.5vmin, 14px);
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform .08s, background .12s, border-color .12s;
+    }
+    .clk-btn:active,
+    .clk-btn.holding {
+      transform: scale(0.96);
+      background: rgba(59, 130, 246, 0.28);
+      border-color: rgba(96, 165, 250, 0.6);
+      color: #fff;
+    }
+
+    /* Windows 11 Virtual Keyboard */
+    .osk-card { display: flex; flex-direction: column; gap: 8px; }
+    .osk-board { display: flex; flex-direction: column; gap: clamp(4px, 0.8vmin, 6px); width: 100%; }
+    .osk-row { display: flex; gap: clamp(2.5px, 0.65vw, 6px); width: 100%; }
+    .osk-fn-scroll { overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+    .osk-fn-scroll::-webkit-scrollbar { display: none; }
+    .osk-fn-scroll .osk-key,
+    .osk-nav-row .osk-key {
+      min-width: clamp(32px, 6vw, 44px);
+      height: clamp(28px, 4.2vmin, 34px);
+      font-size: clamp(10px, 2.3vw, 11.5px);
+      color: var(--sub);
+    }
+    .osk-nav-row .osk-key {
+      min-width: 0;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .osk-key {
+      flex: 1 1 0;
+      min-width: 0;
+      height: clamp(36px, 5.4vmin, 45px);
+      border-radius: clamp(6px, 1.2vw, 10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.075);
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-family: inherit;
+      font-size: clamp(11.5px, 2.8vw, 14.5px);
+      font-weight: 600;
+      padding: 0 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .osk-key:active {
+      transform: translateY(1px) scale(0.96);
+      background: rgba(96, 165, 250, 0.35);
+      border-color: rgba(96, 165, 250, 0.65);
+    }
+    .osk-key.mod {
+      background: rgba(255, 255, 255, 0.045);
+      color: #cbd5e1;
+      font-size: clamp(10px, 2.2vw, 12.5px);
+    }
+    .osk-key.mod.active {
+      background: rgba(59, 130, 246, 0.38);
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+    }
+    .osk-key.enter-k { background: rgba(59, 130, 246, 0.22); border-color: rgba(59, 130, 246, 0.45); color: #fff; }
+    .osk-key.w-125 { flex: 1.28 1 0; }
+    .osk-key.w-15 { flex: 1.55 1 0; }
+    .osk-key.w-175 { flex: 1.8 1 0; }
+    .osk-key.w-space { flex: 4.4 1 0; }
+
+    /* URL & Clipboard Paste */
+    .input-bar { display: flex; gap: 8px; min-width: 0; }
+    .glass-input {
+      flex: 1;
+      min-width: 0;
+      height: clamp(40px, 6vmin, 46px);
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      padding: 0 12px;
+      font-size: 15px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .glass-input:focus { border-color: rgba(59, 130, 246, 0.6); }
+    .glass-input::placeholder { color: var(--dim); }
+
+    .glass-textarea {
+      width: 100%;
+      min-height: 76px;
+      max-height: 180px;
+      resize: vertical;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.4;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .glass-textarea:focus { border-color: rgba(59, 130, 246, 0.6); }
+    .glass-textarea::placeholder { color: var(--dim); }
+
+    .paste-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    .ghost-btn {
+      height: clamp(38px, 5.6vmin, 44px);
+      padding: 0 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--sub);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .send-btn {
+      height: clamp(38px, 5.6vmin, 44px);
+      padding: 0 clamp(13px, 2vw, 18px);
+      border-radius: 13px;
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.34), rgba(99, 102, 241, 0.38));
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       SYSTEM MONITOR & TASK MANAGER COCKPIT (#view-mon)
+       ============================================================ */
+    .mon-rings {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+    @media (min-width: 620px) {
+      .mon-rings {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .ring-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.065), rgba(255,255,255,0.025));
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 8px 20px -12px rgba(0,0,0,0.6);
+      border-radius: var(--radius-xl);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      cursor: pointer;
+      transition: transform .12s, border-color .18s, background .18s;
+    }
+    .ring-card:active { transform: scale(0.97); }
+    .ring-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+    .ring-svg {
+      width: 56px;
+      height: 56px;
+      transform: rotate(-90deg);
+    }
+    .ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 5.5;
+    }
+    .ring-prog {
+      fill: none;
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-dasharray: 150.8;
+      stroke-dashoffset: 150.8;
+      transition: stroke-dashoffset .55s cubic-bezier(0.22, 1, 0.36, 1), stroke .3s;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.4px;
+    }
+    .ring-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .ring-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--sub);
+    }
+    .ring-main {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-sub {
+      font-size: 10.5px;
+      color: var(--dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mon-bento {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--gap);
+    }
+    @media (min-width: 720px), ((max-height: 540px) and (orientation: landscape)) {
+      .mon-bento {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .mon-span-2 {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .mon-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mon-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mon-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .mon-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.65px;
+      text-transform: uppercase;
+      color: var(--sub);
+    }
+    .mon-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .mon-hw-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mon-big-val {
+      font-size: clamp(22px, 3.2vmin, 28px);
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .sensor-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .s-pill {
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .s-pill.cool { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.32); color: #6ee7b7; }
+    .s-pill.warm { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
+    .s-pill.hot  { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+    /* Live 60s SVG Area Sparkline Box */
+    .spark-box {
+      position: relative;
+      width: 100%;
+      height: 78px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+    .spark-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .spark-grid-line {
+      stroke: rgba(255, 255, 255, 0.055);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+    }
+    .spark-scale-tag {
+      position: absolute;
+      top: 5px;
+      right: 8px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.45);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    /* 12-Core Logical Thread Matrix */
+    .cores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+      gap: 5px;
+    }
+    .core-cell {
+      position: relative;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7px;
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .core-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.35), rgba(96, 165, 250, 0.55));
+      transition: width .45s ease, background .3s;
+      pointer-events: none;
+    }
+    .core-cell.high .core-fill {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.38), rgba(239, 68, 68, 0.58));
+    }
+    .core-lbl { position: relative; z-index: 1; color: var(--sub); font-size: 9.5px; }
+    .core-val { position: relative; z-index: 1; color: #fff; }
+
+    /* Progress Bars (VRAM, RAM, Commit, Drives) */
+    .prog-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .prog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .prog-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .prog-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width .45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Dual Network Speed Boxes */
+    .net-boxes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .net-box {
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .net-dir {
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .net-spd {
+      font-size: clamp(15px, 2.2vmin, 19px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .net-tot {
+      font-size: 10px;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Drives Stack */
+    .drives-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .drive-item {
+      padding: 8px 10px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .drive-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .drive-badge {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    /* Live Task Manager Process Table */
+    .tm-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tm-search {
+      flex: 1;
+      min-width: 130px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      padding: 0 10px;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .tm-search:focus { border-color: rgba(59, 130, 246, 0.55); }
+    .tm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tm-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.038);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .tm-heat {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.14), transparent);
+      pointer-events: none;
+      transition: width .4s ease;
+    }
+    .tm-left {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .tm-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .tm-ico img { width: 100%; height: 100%; object-fit: contain; }
+    .tm-names {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .tm-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tm-pid {
+      font-size: 10px;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .tm-right {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tm-metrics {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-variant-numeric: tabular-nums;
+    }
+    .tm-cpu {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+    .tm-cpu.hot { color: #fca5a5; }
+    .tm-ram {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--sub);
+    }
+    .tm-kill {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .1s, background .15s;
+    }
+    .tm-kill:active {
+      transform: scale(0.93);
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tile:hover, .m-btn:hover, .m-pill:hover, .sc-btn:hover, .clk-btn:hover, .osk-key:hover:not(.active) {
+        background: var(--glass-hover);
+        border-color: var(--border-hi);
+      }
+      .dock-btn:hover:not(.active) { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+      .key-btn:hover:not(.ghost) { background: rgba(255, 255, 255, 0.2); }
+    }
+
+    /* Toast, Sheet & Lock Screen */
+    .toast {
+      position: fixed;
+      top: max(12px, calc(env(safe-area-inset-top) + 10px));
+      left: 50%;
+      transform: translate(-50%, -20px) scale(0.92);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s, transform .2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 98;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px max(16px, env(safe-area-inset-right)) max(16px, calc(env(safe-area-inset-bottom) + 12px)) max(16px, env(safe-area-inset-left));
+    }
+    .sheet-backdrop.show { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(20, 25, 36, 0.96);
+      border: 1px solid var(--border-hi);
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sheet-title { font-size: 13px; font-weight: 600; color: var(--sub); text-align: center; padding-bottom: 4px; }
+    .sheet-btn {
+      height: 48px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .sheet-btn.warn { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.32); color: #fecaca; }
+    .sheet-btn.cancel { background: transparent; color: var(--sub); border-color: transparent; height: 42px; }
+
+    .lock-screen {
+      --k-size: clamp(54px, min(19vw, 10.5dvh), 78px);
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background:
+        radial-gradient(70% 50% at 50% 10%, rgba(59, 130, 246, 0.22), transparent 70%),
+        rgba(6, 8, 13, 0.95);
+      backdrop-filter: blur(36px);
+      -webkit-backdrop-filter: blur(36px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+      gap: clamp(16px, 3.2dvh, 30px);
+    }
+    .lock-screen.show { display: flex; }
+    .lock-header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: clamp(5px, 1dvh, 9px); }
+    .lock-badge {
+      width: clamp(36px, 5.5dvh, 44px);
+      height: clamp(36px, 5.5dvh, 44px);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .lock-title { font-size: clamp(17px, 2.6vmin, 22px); font-weight: 600; letter-spacing: -0.3px; }
+    .lock-sub { font-size: clamp(11.5px, 1.6vmin, 13.5px); color: var(--sub); min-height: 18px; max-width: 260px; }
+    .lock-dots { display: flex; gap: clamp(14px, 3vw, 20px); margin-top: 6px; }
+    .lock-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.6px solid rgba(255, 255, 255, 0.72);
+      background: transparent;
+      transition: background .12s, transform .12s, border-color .12s;
+    }
+    .lock-dot.filled { background: #fff; border-color: #fff; transform: scale(1.1); box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+    .lock-dots.shake { animation: shake .36s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-13px); }
+      40% { transform: translateX(13px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, var(--k-size));
+      gap: clamp(10px, 2dvh, 16px) clamp(14px, 4vw, 24px);
+      justify-content: center;
+      align-items: center;
+    }
+    .key-btn {
+      width: var(--k-size);
+      height: var(--k-size);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(var(--k-size) * 0.38);
+      font-weight: 300;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .key-btn span.letters { font-size: 8.5px; letter-spacing: 1.6px; color: rgba(255, 255, 255, 0.6); margin-top: 3px; font-weight: 600; }
+    .key-btn:active { background: rgba(255, 255, 255, 0.36); transform: scale(0.94); }
+    .key-btn.ghost { background: transparent; border-color: transparent; box-shadow: none; font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.85); }
+
+    /* ==========================================================
+       RESPONSIVE BREAKPOINTS (ZERO-SCROLL KUMANDA ON EVERY SIZE)
+       ========================================================== */
+
+    /* Short Portrait Screens (<= 700px height): Side-by-side Volume & Brightness saves vertical space */
+    @media (max-height: 700px) and (max-width: 719px) {
+      .sliders-stack {
+        grid-template-columns: 1fr 1fr;
+      }
+      .sec-head { margin-bottom: 4px; }
+    }
+
+    /* Ultra-Small Width (<= 359px) */
+    @media (max-width: 359px) {
+      .sc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .sc-btn { font-size: 9.5px; padding: 3px 4px; }
+      .osk-key { font-size: 10.5px; height: 34px; }
+    }
+
+    /* Phone Landscape (height <= 540px and landscape): Left Side Rail + 2-Column Fitted Kumanda */
+    @media (max-height: 540px) and (orientation: landscape) {
+      .app {
+        flex-direction: row;
+        align-items: stretch;
+      }
+      .nav-header {
+        flex-direction: column;
+        width: 76px;
+        height: 100%;
+        gap: 8px;
+      }
+      .power-trigger {
+        width: 100%;
+        height: 40px;
+        border-radius: 14px;
+      }
+      .dock {
+        width: 100%;
+        flex: 1;
+        justify-content: flex-start;
+        padding: 8px 5px;
+        gap: 8px;
+      }
+      .dock-status { padding: 4px 0 6px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+      .dock-tabs {
+        grid-template-columns: 1fr;
+        flex: 1;
+        gap: 6px;
+      }
+      .dock-btn {
+        flex-direction: column;
+        font-size: 10.5px;
+        gap: 4px;
+        padding: 8px 4px;
+      }
+      #view-ctrl.active {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+        gap: var(--gap);
+        align-items: stretch;
+      }
+      .ctrl-col { height: 100%; }
+      .sc-surface { flex: 1; min-height: 0; }
+      .sliders-stack { grid-template-columns: 1fr 1fr; }
+      .screen-stage { max-height: 185px; }
+      .trackpad { min-height: 145px; }
+      .lock-screen {
+        --k-size: clamp(42px, 12.5dvh, 58px);
+        flex-direction: row;
+        gap: clamp(20px, 5vw, 48px);
+      }
+      .key-btn span.letters { display: none; }
+    }
+
+    /* Tablet (720px - 1079px) */
+    @media (min-width: 720px) and (min-height: 541px) {
+      #view-ctrl.active {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+        gap: 14px;
+        align-items: stretch;
+      }
+      .ctrl-col { height: 100%; }
+      .sc-surface { flex: 1; min-height: 0; }
+      .osk-key { height: 44px; font-size: 14px; }
+      .sheet-backdrop { align-items: center; }
+    }
+
+    /* Desktop (>= 1080px): Left Sidebar with Top-Left Power + Green Light at Top of Dock */
+    @media (min-width: 1080px) and (min-height: 560px) {
+      .app {
+        flex-direction: row;
+        padding: 20px 26px;
+        gap: 18px;
+      }
+      .nav-header {
+        flex-direction: column;
+        width: 196px;
+        height: 100%;
+        gap: 10px;
+      }
+      .power-trigger {
+        width: 100%;
+        height: 44px;
+        border-radius: 16px;
+        gap: 8px;
+      }
+      .dock {
+        width: 100%;
+        flex: 1;
+        justify-content: flex-start;
+        padding: 12px 10px;
+        gap: 10px;
+        border-radius: 24px;
+      }
+      .dock-status {
+        padding: 4px 6px 10px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+      .dock-tabs {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .dock-btn {
+        justify-content: flex-start;
+        padding: 13px 14px;
+        font-size: 14px;
+        border-radius: 15px;
+      }
+      #view-ctrl.active {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 18px;
+      }
+      .screen-stage { max-height: 380px; }
+      .trackpad { min-height: 220px; }
+      .osk-key { height: 46px; font-size: 14.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="app">
+    <!-- Top-Left Power Button + Navigation Menu with Green Connection Light at Top -->
+    <div class="nav-header">
+      <button class="power-trigger" onclick="togglePowerSheet(true)" aria-label="Güç Seçenekleri">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
+      </button>
+
+      <nav class="dock">
+        <div class="dock-status">
+          <div class="pulse-dot" id="connDot"></div>
+        </div>
+        <div class="dock-tabs">
+          <button class="dock-btn active" onclick="switchView('ctrl', this)">
+            <svg class="ico" viewBox="0 0 24 24">
+              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+            <span>Kumanda</span>
+          </button>
+          <button class="dock-btn" onclick="switchView('pad', this)">
+            <svg class="ico" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="3"/>
+              <line x1="3" y1="14" x2="21" y2="14"/><line x1="12" y1="14" x2="12" y2="20"/>
+            </svg>
+            <span>Touchpad</span>
+          </button>
+          <button class="dock-btn" onclick="switchView('kbd', this)">
+            <svg class="ico" viewBox="0 0 24 24">
+              <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+              <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 15h8"/>
+            </svg>
+            <span>Klavye</span>
+          </button>
+          <button class="dock-btn" onclick="switchView('mon', this)">
+            <svg class="ico" viewBox="0 0 24 24">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            <span>Monitör</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Main Views -->
+    <main id="mainScroll" class="locked-fit">
+      <!-- VIEW 1: KUMANDA (Non-scrollable 100% Fit + Mixer Below Speaker & Mic) -->
+      <section id="view-ctrl" class="view active">
+        <!-- Column 1: Sliders + Hoparlör/Mikrofon + Uygulama Mikseri -->
+        <div class="ctrl-col grow">
+          <div class="sliders-stack">
+            <div class="capsule-slider" id="volCapsule">
+              <div class="capsule-fill" id="volFill" style="width:50%"></div>
+              <div class="capsule-content">
+                <div class="capsule-left">
+                  <div class="capsule-icon">
+                    <svg class="ico" viewBox="0 0 24 24">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    </svg>
+                  </div>
+                  <span class="capsule-label">Ana Ses</span>
+                </div>
+                <span class="capsule-val" id="volVal">50%</span>
+              </div>
+            </div>
+
+            <div class="capsule-slider amber" id="brightCapsule">
+              <div class="capsule-fill" id="brightFill" style="width:100%"></div>
+              <div class="capsule-content">
+                <div class="capsule-left">
+                  <div class="capsule-icon">
+                    <svg class="ico" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="4"/>
+                      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                    </svg>
+                  </div>
+                  <span class="capsule-label">Parlaklık</span>
+                </div>
+                <span class="capsule-val" id="brightVal">100%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-2">
+            <button class="tile" id="muteTile" onclick="send({cmd:'toggle_mute'}); notify('Hoparlör durumu değiştirildi')">
+              <div class="tile-ico">
+                <svg class="ico" viewBox="0 0 24 24">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+              </div>
+              <div class="tile-info">
+                <span class="tile-name">Hoparlör</span>
+                <span class="tile-state" id="muteStateTxt">Açık</span>
+              </div>
+            </button>
+
+            <button class="tile state-live" id="micTile" onclick="send({cmd:'toggle_mic'}); notify('Mikrofon durumu değiştirildi')">
+              <div class="tile-ico">
+                <svg class="ico" viewBox="0 0 24 24">
+                  <rect x="9" y="2" width="6" height="12" rx="3"/>
+                  <path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/>
+                </svg>
+              </div>
+              <div class="tile-info">
+                <span class="tile-name">Mikrofon</span>
+                <span class="tile-state" id="micStateTxt">Açık</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- ÇIKIŞ AYGITI SEÇİCİ (DROPDOWN) -->
+          <div class="audio-dev-bar">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+            </svg>
+            <select class="audio-dev-select" id="audioDeviceSelect" onchange="onAudioDeviceChange(this.value)" aria-label="Ses Çıkış Aygıtı">
+              <option value="">Çıkış aygıtı yükleniyor...</option>
+            </select>
+            <span class="audio-dev-chev">
+              <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </div>
+
+          <!-- UYGULAMA MİKSERİ (Hoparlör ve Mikrofonun Tam Altında) -->
+          <div class="surface mixer-surface">
+            <div class="sec-head" style="margin-bottom:6px">
+              <span class="sec-title">Uygulama Mikseri</span>
+              <span class="sec-badge">Göz: pasife al</span>
+            </div>
+            <div class="mixer-strip" id="appsList"></div>
+          </div>
+        </div>
+
+        <!-- Column 2: Media & Quick Shortcuts -->
+        <div class="ctrl-col">
+          <div class="surface" style="flex-shrink:0">
+            <div class="media-deck">
+              <div class="media-main">
+                <button class="m-btn" onclick="sendKey('media_prev', 'Önceki Parça')" aria-label="Önceki">
+                  <svg class="ico-fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                </button>
+                <button class="m-btn play" onclick="sendKey('media_play', 'Oynat / Duraklat')" aria-label="Oynat">
+                  <svg class="ico-fill" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <span>Oynat</span>
+                </button>
+                <button class="m-btn" onclick="sendKey('media_next', 'Sonraki Parça')" aria-label="Sonraki">
+                  <svg class="ico-fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+              </div>
+              <div class="media-sub">
+                <button class="m-pill" onclick="sendKey('key_j', '10 sn Geri')">
+                  <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+                  10 sn
+                </button>
+                <button class="m-pill" onclick="sendKey('key_m', 'Video Sesi')">
+                  <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+                  Sessiz
+                </button>
+                <button class="m-pill" onclick="sendKey('key_l', '10 sn İleri')">
+                  10 sn
+                  <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface sc-surface">
+            <div class="sc-grid">
+              <button class="sc-btn accent" onclick="sendKey('alt_tab', 'Alt + Tab')">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/></svg>
+                Alt+Tab
+              </button>
+              <button class="sc-btn" onclick="sendKey('win_tab', 'Görev Görünümü')">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                Pencere
+              </button>
+              <button class="sc-btn" onclick="sendKey('win_d', 'Masaüstü Göster')">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+                Masaüstü
+              </button>
+              <button class="sc-btn" onclick="sendKey('ctrl_c', 'Kopyalandı')">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Kopyala
+              </button>
+              <button class="sc-btn" onclick="sendKey('ctrl_v', 'Yapıştırıldı')">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+                Yapıştır
+              </button>
+              <button class="sc-btn" onclick="sendKey('ctrl_z', 'Geri Alındı')">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+                Geri Al
+              </button>
+              <button class="sc-btn" onclick="sendKey('key_f', 'Video Tam Ekran')">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                Tam Ekran
+              </button>
+              <button class="sc-btn" onclick="sendKey('f5', 'Sayfa Yenilendi')">
+                <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Yenile
+              </button>
+              <button class="sc-btn warn" onclick="sendKey('alt_f4', 'Alt + F4 Gönderildi')">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                Kapat
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: EKRAN PAYLAŞIMI (ÜSTTE) + DOKUNMATİK ALAN (ALTTA) -->
+      <section id="view-pad" class="view">
+        <!-- 1) CANLI EKRAN PAYLAŞIMI (Yüksek FPS, Kapatılabilir, Zoom Yapılabilir) -->
+        <div class="surface screen-card" id="screenCard">
+          <div class="pad-toolbar">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+              <span class="sec-title" style="margin:0">PC Ekranı</span>
+              <button class="pill-toggle on" id="mirrorToggleBtn" onclick="toggleMirror()">
+                <span class="live-led"></span>
+                <span id="mirrorToggleTxt">Paylaşımı Kapat</span>
+              </button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px" id="screenTopRight">
+              <div class="sens-pills">
+                <button class="sens-btn" onclick="stepZoom(-0.5)" aria-label="Uzaklaştır">−</button>
+                <button class="sens-btn active" id="zoomReadout" onclick="resetZoom()">1.0x</button>
+                <button class="sens-btn" onclick="stepZoom(0.5)" aria-label="Yakınlaştır">+</button>
+              </div>
+              <button class="pill-toggle" id="screenFsBtn" onclick="toggleScreenFullscreen()">
+                <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                <span id="screenFsTxt">Büyüt</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="screen-body" id="screenBody">
+            <div class="mon-bar" id="monitorBar"></div>
+
+            <div class="screen-stage" id="screenStage">
+              <div class="screen-zoom-layer" id="screenZoomLayer">
+                <img class="screen-mirror-img" id="screenMirrorImg" alt="PC Ekran Paylaşımı" />
+              </div>
+              <div class="fps-badge" id="fpsBadge">Canlı Akış...</div>
+              <div class="zoom-hint-badge" id="zoomHintBadge">2 parmak zoom · çift tık 2.5x</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2) AYRI DOKUNMATİK ALAN (TOUCHPAD) -->
+        <div class="surface pad-card">
+          <div class="sec-head" style="margin-bottom:0">
+            <span class="sec-title">Dokunmatik Alan (Touchpad)</span>
+            <div class="sens-pills">
+              <button class="sens-btn" onclick="setSens(1.2, this)">1x</button>
+              <button class="sens-btn active" onclick="setSens(2.0, this)">2x</button>
+              <button class="sens-btn" onclick="setSens(3.2, this)">3x</button>
+            </div>
+          </div>
+
+          <div class="trackpad" id="touchpad">
+            <div class="touch-glow" id="touchGlow"></div>
+            <div class="pad-hint">
+              <svg class="ico" style="width:22px;height:22px;opacity:0.6" viewBox="0 0 24 24">
+                <rect x="6" y="3" width="12" height="18" rx="6"/><line x1="12" y1="7" x2="12" y2="11"/>
+              </svg>
+              <span>1 Parmak: İmleç & Sol Tık · 2× Dokun & Sürükle: Seçim/Taşı<br/>2 Parmak: Kaydırma & Sağ Tık · Sol Tık basılıyken kaydırabilirsin</span>
+            </div>
+          </div>
+
+          <div class="mouse-btns">
+            <button class="clk-btn" id="leftClickBtn" type="button">Sol Tık (Basılı Tut)</button>
+            <button class="clk-btn" id="rightClickBtn" type="button">Sağ Tık</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: KLAVYE + LİNK AÇ + KOPYALA YAPIŞTIR -->
+      <section id="view-kbd" class="view">
+        <!-- WINDOWS 11 SANAL KLAVYE -->
+        <div class="surface osk-card">
+          <div class="sec-head" style="margin-bottom:2px">
+            <span class="sec-title">Windows Sanal Klavye (TR-Q)</span>
+            <span class="sec-badge" id="oskModBadge">Hazır</span>
+          </div>
+          <div class="osk-board" id="oskBoard"></div>
+        </div>
+
+        <!-- PC TARAYICISINDA LİNK AÇ -->
+        <div class="surface">
+          <div class="sec-head">
+            <span class="sec-title">PC Tarayıcısında Link Aç</span>
+          </div>
+          <div class="input-bar">
+            <input class="glass-input" id="urlInput" type="url" placeholder="youtube.com / https://..." autocomplete="off" />
+            <button class="send-btn" onclick="sendUrl()">Aç</button>
+          </div>
+        </div>
+
+        <!-- ALTINDA KOPYALANAN METNİ PC'YE YAPIŞTIR -->
+        <div class="surface">
+          <div class="sec-head">
+            <span class="sec-title">Kopyalanan Metni PC'ye Yapıştır</span>
+            <span class="sec-badge">Pano + Otomatik Ctrl+V</span>
+          </div>
+          <textarea class="glass-textarea" id="pasteInput" rows="3" placeholder="Telefondan kopyaladığın metni buraya yapıştırıp Gönder'e bas..."></textarea>
+          <div class="paste-actions">
+            <button class="ghost-btn" onclick="document.getElementById('pasteInput').value=''">Temizle</button>
+            <button class="send-btn" onclick="sendPasteText()">
+              <svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+              <span>Gönder & Yapıştır</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SİSTEM İZLEME MONİTÖRÜ & GÖREV YÖNETİCİSİ -->
+      <section id="view-mon" class="view">
+        <!-- Hero Radial Gauge Strip -->
+        <div class="mon-rings">
+          <div class="ring-card" onclick="document.getElementById('monCpuCard').scrollIntoView({behavior:'smooth'})">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 56 56">
+                <circle class="ring-track" cx="28" cy="28" r="24"/>
+                <circle class="ring-prog" id="ringCpu" cx="28" cy="28" r="24" stroke="#3b82f6"/>
+              </svg>
+              <div class="ring-center" id="ringCpuTxt">0%</div>
+            </div>
+            <div class="ring-meta">
+              <span class="ring-tag">İşlemci</span>
+              <span class="ring-main" id="ringCpuMain">-- GHz</span>
+              <span class="ring-sub" id="ringCpuSub">-- Çekirdek</span>
+            </div>
+          </div>
+
+          <div class="ring-card" onclick="document.getElementById('monGpuCard').scrollIntoView({behavior:'smooth'})">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 56 56">
+                <circle class="ring-track" cx="28" cy="28" r="24"/>
+                <circle class="ring-prog" id="ringGpu" cx="28" cy="28" r="24" stroke="#10b981"/>
+              </svg>
+              <div class="ring-center" id="ringGpuTxt">0%</div>
+            </div>
+            <div class="ring-meta">
+              <span class="ring-tag">Grafik (GPU)</span>
+              <span class="ring-main" id="ringGpuMain">-- °C</span>
+              <span class="ring-sub" id="ringGpuSub">-- W</span>
+            </div>
+          </div>
+
+          <div class="ring-card" onclick="document.getElementById('monRamCard').scrollIntoView({behavior:'smooth'})">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 56 56">
+                <circle class="ring-track" cx="28" cy="28" r="24"/>
+                <circle class="ring-prog" id="ringRam" cx="28" cy="28" r="24" stroke="#8b5cf6"/>
+              </svg>
+              <div class="ring-center" id="ringRamTxt">0%</div>
+            </div>
+            <div class="ring-meta">
+              <span class="ring-tag">Bellek</span>
+              <span class="ring-main" id="ringRamMain">-- GB</span>
+              <span class="ring-sub" id="ringRamSub">Toplam -- GB</span>
+            </div>
+          </div>
+
+          <div class="ring-card" onclick="document.getElementById('monNetCard').scrollIntoView({behavior:'smooth'})">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 56 56">
+                <circle class="ring-track" cx="28" cy="28" r="24"/>
+                <circle class="ring-prog" id="ringDisk" cx="28" cy="28" r="24" stroke="#f59e0b"/>
+              </svg>
+              <div class="ring-center" id="ringDiskTxt">0%</div>
+            </div>
+            <div class="ring-meta">
+              <span class="ring-tag">Ağ & Disk</span>
+              <span class="ring-main" id="ringNetMain">↓ 0 KB/s</span>
+              <span class="ring-sub" id="ringDiskSub">Disk: 0 KB/s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Subsystem Bento Grid -->
+        <div class="mon-bento">
+          <!-- 1) CPU CARD -->
+          <div class="surface mon-card" id="monCpuCard">
+            <div class="mon-top">
+              <div class="mon-title-group">
+                <div class="mon-eyebrow"><span class="mon-dot" style="background:#3b82f6;box-shadow:0 0 8px #3b82f6"></span>İşlemci (CPU)</div>
+                <div class="mon-hw-name" id="cpuModelTxt">İşlemci algılanıyor...</div>
+              </div>
+              <div class="mon-big-val" id="cpuBigPct" style="color:#60a5fa">0%</div>
+            </div>
+
+            <div class="sensor-pills">
+              <span class="s-pill" id="cpuGhzPill">-- GHz</span>
+              <span class="s-pill" id="cpuProcPill">-- İşlem</span>
+              <span class="s-pill" id="cpuUptimePill">Çalışma: --</span>
+            </div>
+
+            <div class="spark-box">
+              <span class="spark-scale-tag">60 sn · %100</span>
+              <svg viewBox="0 0 300 78" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gradCpu" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <line class="spark-grid-line" x1="0" y1="19.5" x2="300" y2="19.5"/>
+                <line class="spark-grid-line" x1="0" y1="39" x2="300" y2="39"/>
+                <line class="spark-grid-line" x1="0" y1="58.5" x2="300" y2="58.5"/>
+                <path id="sparkCpuArea" fill="url(#gradCpu)" d=""/>
+                <path id="sparkCpuLine" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d=""/>
+              </svg>
+            </div>
+
+            <div class="cores-grid" id="cpuCoresGrid"></div>
+          </div>
+
+          <!-- 2) GPU CARD -->
+          <div class="surface mon-card" id="monGpuCard">
+            <div class="mon-top">
+              <div class="mon-title-group">
+                <div class="mon-eyebrow"><span class="mon-dot" style="background:#10b981;box-shadow:0 0 8px #10b981"></span>Grafik İşlemci (GPU)</div>
+                <div class="mon-hw-name" id="gpuModelTxt">GPU algılanıyor...</div>
+              </div>
+              <div class="mon-big-val" id="gpuBigPct" style="color:#34d399">0%</div>
+            </div>
+
+            <div class="sensor-pills">
+              <span class="s-pill cool" id="gpuTempPill">-- °C</span>
+              <span class="s-pill" id="gpuPowerPill">-- W</span>
+              <span class="s-pill" id="gpuFanPill">Fan: --%</span>
+              <span class="s-pill" id="gpuClockPill">-- MHz</span>
+            </div>
+
+            <div class="spark-box">
+              <span class="spark-scale-tag">60 sn · %100</span>
+              <svg viewBox="0 0 300 78" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gradGpu" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <line class="spark-grid-line" x1="0" y1="19.5" x2="300" y2="19.5"/>
+                <line class="spark-grid-line" x1="0" y1="39" x2="300" y2="39"/>
+                <line class="spark-grid-line" x1="0" y1="58.5" x2="300" y2="58.5"/>
+                <path id="sparkGpuArea" fill="url(#gradGpu)" d=""/>
+                <path id="sparkGpuLine" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d=""/>
+              </svg>
+            </div>
+
+            <div class="prog-group">
+              <div class="prog-head">
+                <span style="color:var(--sub)">VRAM (Ayrılmış Video Belleği)</span>
+                <span id="gpuVramTxt" style="color:#6ee7b7">-- / -- GB</span>
+              </div>
+              <div class="prog-track">
+                <div class="prog-bar" id="gpuVramBar" style="background:linear-gradient(90deg,#059669,#34d399)"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3) RAM CARD -->
+          <div class="surface mon-card" id="monRamCard">
+            <div class="mon-top">
+              <div class="mon-title-group">
+                <div class="mon-eyebrow"><span class="mon-dot" style="background:#8b5cf6;box-shadow:0 0 8px #8b5cf6"></span>Bellek (RAM)</div>
+                <div class="mon-hw-name" id="ramSummaryTxt">Fiziksel ve Sanal Bellek</div>
+              </div>
+              <div class="mon-big-val" id="ramBigPct" style="color:#a78bfa">0%</div>
+            </div>
+
+            <div class="spark-box">
+              <span class="spark-scale-tag">60 sn · %100</span>
+              <svg viewBox="0 0 300 78" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gradRam" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <line class="spark-grid-line" x1="0" y1="19.5" x2="300" y2="19.5"/>
+                <line class="spark-grid-line" x1="0" y1="39" x2="300" y2="39"/>
+                <line class="spark-grid-line" x1="0" y1="58.5" x2="300" y2="58.5"/>
+                <path id="sparkRamArea" fill="url(#gradRam)" d=""/>
+                <path id="sparkRamLine" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d=""/>
+              </svg>
+            </div>
+
+            <div class="prog-group">
+              <div class="prog-head">
+                <span style="color:var(--sub)">Kullanılan Fiziksel RAM</span>
+                <span id="ramPhysTxt" style="color:#c4b5fd">-- / -- GB</span>
+              </div>
+              <div class="prog-track">
+                <div class="prog-bar" id="ramPhysBar" style="background:linear-gradient(90deg,#6366f1,#a855f7)"></div>
+              </div>
+            </div>
+
+            <div class="prog-group">
+              <div class="prog-head">
+                <span style="color:var(--sub)">Adanmış Bellek (Commit)</span>
+                <span id="ramCommitTxt" style="color:var(--sub)">-- / -- GB</span>
+              </div>
+              <div class="prog-track">
+                <div class="prog-bar" id="ramCommitBar" style="background:linear-gradient(90deg,rgba(139,92,246,0.5),rgba(192,132,252,0.75))"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4) NETWORK / INTERNET CARD -->
+          <div class="surface mon-card" id="monNetCard">
+            <div class="mon-top">
+              <div class="mon-title-group">
+                <div class="mon-eyebrow"><span class="mon-dot" style="background:#06b6d4;box-shadow:0 0 8px #06b6d4"></span>İnternet & Ağ Trafiği</div>
+                <div class="mon-hw-name" id="netAdapterTxt">Bağdaştırıcı algılanıyor...</div>
+              </div>
+              <span class="s-pill" id="netLinkPill">-- Mbps</span>
+            </div>
+
+            <div class="net-boxes">
+              <div class="net-box">
+                <div class="net-dir" style="color:#22d3ee">
+                  <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                  İNDİRME
+                </div>
+                <div class="net-spd" id="netDownTxt" style="color:#67e8f9">0 KB/s</div>
+                <div class="net-tot" id="netDownSub">0.0 Mbps · Top: 0 GB</div>
+              </div>
+
+              <div class="net-box">
+                <div class="net-dir" style="color:#f472b6">
+                  <svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                  YÜKLEME
+                </div>
+                <div class="net-spd" id="netUpTxt" style="color:#f9a8d4">0 KB/s</div>
+                <div class="net-tot" id="netUpSub">0.0 Mbps · Top: 0 GB</div>
+              </div>
+            </div>
+
+            <div class="spark-box">
+              <span class="spark-scale-tag" id="netScaleTag">Tepe: 100 KB/s</span>
+              <svg viewBox="0 0 300 78" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gradNetDown" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.42"/>
+                    <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.0"/>
+                  </linearGradient>
+                  <linearGradient id="gradNetUp" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ec4899" stop-opacity="0.32"/>
+                    <stop offset="100%" stop-color="#ec4899" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <line class="spark-grid-line" x1="0" y1="19.5" x2="300" y2="19.5"/>
+                <line class="spark-grid-line" x1="0" y1="39" x2="300" y2="39"/>
+                <line class="spark-grid-line" x1="0" y1="58.5" x2="300" y2="58.5"/>
+                <path id="sparkNetDownArea" fill="url(#gradNetDown)" d=""/>
+                <path id="sparkNetDownLine" fill="none" stroke="#22d3ee" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d=""/>
+                <path id="sparkNetUpArea" fill="url(#gradNetUp)" d=""/>
+                <path id="sparkNetUpLine" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d=""/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 5) DISK I/O & DRIVES CARD -->
+          <div class="surface mon-card mon-span-2" id="monDiskCard">
+            <div class="mon-top">
+              <div class="mon-title-group">
+                <div class="mon-eyebrow"><span class="mon-dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b"></span>Disk G/Ç & Depolama Sürücüleri</div>
+                <div class="mon-hw-name" id="diskIoSummary">Okuma: 0 KB/s · Yazma: 0 KB/s</div>
+              </div>
+              <div class="mon-big-val" id="diskBigPct" style="color:#fbbf24">0%</div>
+            </div>
+
+            <div class="spark-box" style="height:64px">
+              <span class="spark-scale-tag">Aktif Disk Süresi · %100</span>
+              <svg viewBox="0 0 300 64" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gradDisk" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.42"/>
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <line class="spark-grid-line" x1="0" y1="32" x2="300" y2="32"/>
+                <path id="sparkDiskArea" fill="url(#gradDisk)" d=""/>
+                <path id="sparkDiskLine" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d=""/>
+              </svg>
+            </div>
+
+            <div class="drives-stack" id="drivesList"></div>
+          </div>
+
+          <!-- 6) LIVE TASK MANAGER PROCESSES -->
+          <div class="surface mon-card mon-span-2">
+            <div class="tm-toolbar">
+              <div class="mon-title-group">
+                <div class="mon-eyebrow"><span class="mon-dot" style="background:#60a5fa"></span>Görev Yöneticisi (Canlı İşlemler)</div>
+              </div>
+              <div class="sens-pills">
+                <button class="sens-btn active" id="sortCpuBtn" onclick="setProcSort('cpu')">CPU %</button>
+                <button class="sens-btn" id="sortRamBtn" onclick="setProcSort('ram')">RAM</button>
+              </div>
+            </div>
+
+            <input class="tm-search" id="procSearchInput" type="text" placeholder="Uygulama veya işlem ara..." autocomplete="off" oninput="renderProcessTable()" />
+
+            <div class="tm-list" id="procTableList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Kill Process Confirmation Sheet -->
+  <div class="sheet-backdrop" id="killSheet" onclick="if(event.target===this) closeKillSheet()">
+    <div class="sheet">
+      <div class="sheet-title" id="killSheetTitle">İşlemi Sonlandır</div>
+      <button class="sheet-btn warn" onclick="confirmKillProcess()">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        Görevi Sonlandır
+      </button>
+      <button class="sheet-btn cancel" onclick="closeKillSheet()">Vazgeç</button>
+    </div>
+  </div>
+
+  <!-- Power Action Sheet -->
+  <div class="sheet-backdrop" id="powerSheet" onclick="if(event.target===this) togglePowerSheet(false)">
+    <div class="sheet">
+      <div class="sheet-title">Bilgisayar Güç Seçenekleri</div>
+      <button class="sheet-btn" onclick="togglePowerSheet(false); send({cmd:'lock'}); notify('Bilgisayar kilitlendi')">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Ekranı Kilitle
+      </button>
+      <button class="sheet-btn warn" onclick="togglePowerSheet(false); send({cmd:'sleep'}); notify('Uyku moduna geçiliyor')">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        Uyku Moduna Al
+      </button>
+      <button class="sheet-btn cancel" onclick="togglePowerSheet(false)">Vazgeç</button>
+    </div>
+  </div>
+
+  <!-- Responsive iOS 18 Lock Screen PIN Pad -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-header">
+      <div class="lock-badge">
+        <svg class="ico" viewBox="0 0 24 24">
+          <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+      </div>
+      <div class="lock-title" id="lockTitle">PIN Girin</div>
+      <div class="lock-sub" id="lockSub">PhoneUi erişimi için 4 haneli şifre</div>
+      <div class="lock-dots" id="lockDots">
+        <div class="lock-dot"></div>
+        <div class="lock-dot"></div>
+        <div class="lock-dot"></div>
+        <div class="lock-dot"></div>
+      </div>
+    </div>
+
+    <div class="keypad">
+      <button class="key-btn" onclick="pressDigit('1')">1<span class="letters">&nbsp;</span></button>
+      <button class="key-btn" onclick="pressDigit('2')">2<span class="letters">ABC</span></button>
+      <button class="key-btn" onclick="pressDigit('3')">3<span class="letters">DEF</span></button>
+      <button class="key-btn" onclick="pressDigit('4')">4<span class="letters">GHI</span></button>
+      <button class="key-btn" onclick="pressDigit('5')">5<span class="letters">JKL</span></button>
+      <button class="key-btn" onclick="pressDigit('6')">6<span class="letters">MNO</span></button>
+      <button class="key-btn" onclick="pressDigit('7')">7<span class="letters">PQRS</span></button>
+      <button class="key-btn" onclick="pressDigit('8')">8<span class="letters">TUV</span></button>
+      <button class="key-btn" onclick="pressDigit('9')">9<span class="letters">WXYZ</span></button>
+      <div class="key-btn ghost" style="pointer-events:none"></div>
+      <button class="key-btn" onclick="pressDigit('0')">0</button>
+      <button class="key-btn ghost" onclick="deleteDigit()">Sil</button>
+    </div>
+  </div>
+
+  <script>
+    let ws = null;
+    let reconnectTimer = null;
+    let isAuthed = false;
+    let sessionPin = '';
+    let lockMode = 'auth';
+    let firstSetupPin = '';
+    let pinBuffer = '';
+
+    let isDraggingVol = false;
+    let isDraggingBright = false;
+    let draggingAppPid = null;
+    let padGain = 2.0;
+    let toastTimer = null;
+    let lastAppsSnapshot = [];
+
+    // Hidden / Passive Mixer Apps persisted in localStorage
+    let hiddenApps = new Set();
+    try {
+      const rawHidden = JSON.parse(localStorage.getItem('phoneui_hidden_apps') || '[]');
+      if (Array.isArray(rawHidden)) hiddenApps = new Set(rawHidden.map(x => String(x).toLowerCase()));
+    } catch {}
+
+    function saveHiddenApps() {
+      try {
+        localStorage.setItem('phoneui_hidden_apps', JSON.stringify(Array.from(hiddenApps)));
+      } catch {}
+    }
+
+    // High-FPS Binary WebSocket Screen Stream State
+    let streamToken = '';
+    let currentView = 'ctrl';
+    let mirrorOn = true;
+    let selectedMonitor = 0;
+    let monitorInitialized = false;
+    let knownScreens = [];
+    let wsScreen = null;
+    let prevBlobUrl = null;
+    let fpsFrameTimes = [];
+
+    let zoomScale = 1;
+    let zoomX = 0;
+    let zoomY = 0;
+
+    function notify(text) {
+      if (!text) return;
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1450);
+    }
+
+    function togglePowerSheet(show) {
+      document.getElementById('powerSheet').classList.toggle('show', !!show);
+    }
+
+    function connect() {
+      if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${proto}//${location.host}/ws`);
+
+      ws.onopen = () => {
+        document.getElementById('connDot').classList.add('on');
+      };
+
+      ws.onclose = () => {
+        isAuthed = false;
+        document.getElementById('connDot').classList.remove('on');
+        syncMirrorLoop();
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connect, 1500);
+      };
+
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (msg.type === 'pin_setup_required') {
+          isAuthed = false;
+          openLockScreen('setup_1', 'Yeni PIN Oluştur', 'İlk kurulum: 4 haneli bir şifre belirle');
+        } else if (msg.type === 'auth_required') {
+          isAuthed = false;
+          if (sessionPin) {
+            ws.send(JSON.stringify({ cmd: 'auth', pin: sessionPin }));
+          } else {
+            openLockScreen('auth', 'PIN Girin', 'PhoneUi erişimi için 4 haneli şifre');
+          }
+        } else if (msg.type === 'auth_error') {
+          sessionPin = '';
+          shakeLock(msg.message || 'Hatalı PIN, tekrar dene');
+        } else if (msg.type === 'auth_ok') {
+          isAuthed = true;
+          if (msg.streamToken) streamToken = msg.streamToken;
+          document.getElementById('lockScreen').classList.remove('show');
+          syncMirrorLoop();
+          syncTelemetryLoop();
+        } else if (msg.type === 'state') {
+          renderState(msg);
+        } else if (msg.type === 'telemetry') {
+          renderTelemetry(msg);
+        } else if (msg.type === 'kill_result') {
+          notify(msg.ok ? 'İşlem sonlandırıldı' : ('Hata: ' + (msg.error || 'Sonlandırılamadı')));
+        }
+      };
+    }
+
+    // ---- Lock Screen Passcode ----
+    function openLockScreen(mode, title, sub) {
+      lockMode = mode;
+      pinBuffer = '';
+      updateDots();
+      document.getElementById('lockTitle').textContent = title;
+      document.getElementById('lockSub').textContent = sub;
+      document.getElementById('lockScreen').classList.add('show');
+    }
+
+    function updateDots() {
+      document.querySelectorAll('#lockDots .lock-dot').forEach((d, i) => {
+        d.classList.toggle('filled', i < pinBuffer.length);
+      });
+    }
+
+    function shakeLock(errMsg) {
+      const dots = document.getElementById('lockDots');
+      dots.classList.remove('shake');
+      void dots.offsetWidth;
+      dots.classList.add('shake');
+      document.getElementById('lockSub').textContent = errMsg;
+      pinBuffer = '';
+      setTimeout(updateDots, 240);
+    }
+
+    function pressDigit(d) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += d;
+      updateDots();
+      if (pinBuffer.length === 4) {
+        const entered = pinBuffer;
+        setTimeout(() => handlePinComplete(entered), 110);
+      }
+    }
+
+    function deleteDigit() {
+      if (!pinBuffer.length) return;
+      pinBuffer = pinBuffer.slice(0, -1);
+      updateDots();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lockScreen').classList.contains('show')) return;
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        pressDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        deleteDigit();
+      }
+    });
+
+    function handlePinComplete(entered) {
+      if (lockMode === 'setup_1') {
+        firstSetupPin = entered;
+        openLockScreen('setup_2', 'PIN\'i Onayla', 'Az önce girdiğin 4 rakamı tekrar gir');
+      } else if (lockMode === 'setup_2') {
+        if (entered !== firstSetupPin) {
+          firstSetupPin = '';
+          openLockScreen('setup_1', 'PIN Eşleşmedi', 'Baştan yeni 4 haneli PIN belirle');
+          shakeLock('PIN eşleşmedi, tekrar belirle');
+          return;
+        }
+        sessionPin = entered;
+        if (ws && ws.readyState === 1) ws.send(JSON.stringify({ cmd: 'set_pin', pin: entered }));
+      } else {
+        sessionPin = entered;
+        if (ws && ws.readyState === 1) ws.send(JSON.stringify({ cmd: 'auth', pin: entered }));
+      }
+    }
+
+    // ---- Commands ----
+    function send(obj) {
+      if (ws && ws.readyState === 1 && isAuthed) ws.send(JSON.stringify(obj));
+    }
+    function sendKey(key, toastMsg) {
+      send({ cmd: 'key', key });
+      if (toastMsg) notify(toastMsg);
+    }
+    function refreshState() { send({ cmd: 'get_state' }); }
+
+    // ---- Fluid Horizontal Capsule Slider ----
+    function bindFluidSlider(container, fillEl, labelEl, callbacks) {
+      let active = false;
+      let lastSent = -1;
+
+      function updateFromClientX(clientX) {
+        const rect = container.getBoundingClientRect();
+        if (!rect.width) return;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const pct = Math.round(ratio * 100);
+        fillEl.style.width = pct + '%';
+        if (labelEl) labelEl.textContent = pct + '%';
+        if (pct !== lastSent) {
+          lastSent = pct;
+          callbacks.onInput(pct);
+        }
+      }
+
+      container.addEventListener('pointerdown', (e) => {
+        active = true;
+        container.setPointerCapture(e.pointerId);
+        if (callbacks.onStart) callbacks.onStart();
+        updateFromClientX(e.clientX);
+      });
+
+      container.addEventListener('pointermove', (e) => {
+        if (!active) return;
+        updateFromClientX(e.clientX);
+      });
+
+      function finish() {
+        if (!active) return;
+        active = false;
+        if (callbacks.onEnd) callbacks.onEnd();
+      }
+      container.addEventListener('pointerup', finish);
+      container.addEventListener('pointercancel', finish);
+    }
+
+    bindFluidSlider(
+      document.getElementById('volCapsule'),
+      document.getElementById('volFill'),
+      document.getElementById('volVal'),
+      {
+        onStart: () => { isDraggingVol = true; },
+        onEnd: () => { isDraggingVol = false; },
+        onInput: (v) => send({ cmd: 'set_volume', value: v })
+      }
+    );
+
+    bindFluidSlider(
+      document.getElementById('brightCapsule'),
+      document.getElementById('brightFill'),
+      document.getElementById('brightVal'),
+      {
+        onStart: () => { isDraggingBright = true; },
+        onEnd: () => { isDraggingBright = false; },
+        onInput: (v) => send({ cmd: 'set_brightness', value: v })
+      }
+    );
+
+    // ---- State Rendering ----
+    function renderState(st) {
+      if (!isDraggingVol && typeof st.volume === 'number') {
+        document.getElementById('volFill').style.width = st.volume + '%';
+        document.getElementById('volVal').textContent = st.volume + '%';
+      }
+
+      const volCap = document.getElementById('volCapsule');
+      const muteTile = document.getElementById('muteTile');
+      const muteTxt = document.getElementById('muteStateTxt');
+      volCap.classList.toggle('muted', !!st.muted);
+      muteTile.className = st.muted ? 'tile state-muted' : 'tile';
+      muteTxt.textContent = st.muted ? 'Sessizde' : 'Açık';
+
+      const micTile = document.getElementById('micTile');
+      const micTxt = document.getElementById('micStateTxt');
+      micTile.className = st.micMuted ? 'tile state-muted' : 'tile state-live';
+      micTxt.textContent = st.micMuted ? 'Sessizde' : 'Açık';
+
+      const brightCap = document.getElementById('brightCapsule');
+      if (typeof st.brightness === 'number' && st.brightness >= 0) {
+        brightCap.style.display = 'block';
+        if (!isDraggingBright) {
+          document.getElementById('brightFill').style.width = st.brightness + '%';
+          document.getElementById('brightVal').textContent = st.brightness + '%';
+        }
+      } else {
+        brightCap.style.display = 'none';
+      }
+
+      if (Array.isArray(st.apps)) {
+        lastAppsSnapshot = st.apps;
+        renderApps(st.apps);
+      }
+      if (Array.isArray(st.audioDevices)) renderAudioDevices(st.audioDevices);
+      if (Array.isArray(st.screens)) renderMonitorPills(st.screens);
+    }
+
+    let lastAudioDevSig = '';
+    function renderAudioDevices(devices) {
+      const sel = document.getElementById('audioDeviceSelect');
+      if (!sel) return;
+      const sig = JSON.stringify(devices);
+      if (sig === lastAudioDevSig) return;
+      lastAudioDevSig = sig;
+
+      sel.innerHTML = '';
+      if (!devices.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Çıkış aygıtı bulunamadı';
+        sel.appendChild(opt);
+        return;
+      }
+      for (const d of devices) {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name;
+        if (d.active) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    }
+
+    function onAudioDeviceChange(devId) {
+      if (!devId) return;
+      send({ cmd: 'set_audio_device', id: devId });
+      notify('Çıkış aygıtı değiştirildi');
+    }
+
+    // ============================================================
+    // HIGH-FPS BINARY WEBSOCKET SCREEN MIRRORING + PINCH ZOOM
+    // ============================================================
+    function getStreamConfig() {
+      const zoomed = zoomScale >= 1.6;
+      return {
+        m: selectedMonitor,
+        w: zoomed ? 1600 : 960,
+        q: zoomed ? 64 : 44
+      };
+    }
+
+    function sendStreamConfig() {
+      if (wsScreen && wsScreen.readyState === 1) {
+        wsScreen.send(JSON.stringify(getStreamConfig()));
+      }
+    }
+
+    function renderMonitorPills(screens) {
+      if (!monitorInitialized && screens.length > 0) {
+        const prim = screens.find(s => s.primary);
+        selectedMonitor = prim ? prim.index : screens[0].index;
+        monitorInitialized = true;
+      }
+      const sig = JSON.stringify(screens) + ':' + selectedMonitor;
+      if (sig === JSON.stringify(knownScreens) + ':' + selectedMonitor && document.getElementById('monitorBar').children.length > 0) return;
+      knownScreens = screens;
+
+      if (selectedMonitor >= screens.length) selectedMonitor = 0;
+      if (selectedMonitor === -1 && screens.length <= 1) selectedMonitor = 0;
+
+      const bar = document.getElementById('monitorBar');
+      bar.innerHTML = '';
+
+      if (screens.length > 1) {
+        const allBtn = document.createElement('button');
+        allBtn.className = 'pill-toggle' + (selectedMonitor === -1 ? ' blue' : '');
+        allBtn.dataset.mon = '-1';
+        allBtn.textContent = 'Tümü';
+        allBtn.onclick = () => selectMonitor(-1);
+        bar.appendChild(allBtn);
+      }
+
+      for (const s of screens) {
+        const btn = document.createElement('button');
+        btn.className = 'pill-toggle' + (selectedMonitor === s.index ? ' blue' : '');
+        btn.dataset.mon = String(s.index);
+        const tag = s.primary && screens.length > 1 ? `${s.label} (Ana)` : s.label;
+        btn.textContent = screens.length > 1 ? tag : `${s.label} (${s.w}×${s.h})`;
+        btn.onclick = () => selectMonitor(s.index);
+        bar.appendChild(btn);
+      }
+    }
+
+    function selectMonitor(idx) {
+      selectedMonitor = idx;
+      resetZoom();
+      document.querySelectorAll('#monitorBar .pill-toggle').forEach(b => {
+        b.classList.toggle('blue', Number(b.dataset.mon) === idx);
+      });
+      sendStreamConfig();
+      notify(idx === -1 ? 'Tüm ekranlar gösteriliyor' : `Ekran ${idx + 1} seçildi`);
+    }
+
+    function toggleMirror() {
+      mirrorOn = !mirrorOn;
+      const card = document.getElementById('screenCard');
+      const btn = document.getElementById('mirrorToggleBtn');
+      const topRight = document.getElementById('screenTopRight');
+
+      if (!mirrorOn && card.classList.contains('fullscreen')) {
+        toggleScreenFullscreen();
+      }
+
+      card.classList.toggle('closed', !mirrorOn);
+      btn.className = 'pill-toggle ' + (mirrorOn ? 'on' : 'off');
+      document.getElementById('mirrorToggleTxt').textContent = mirrorOn ? 'Paylaşımı Kapat' : 'Paylaşımı Aç';
+      topRight.style.display = mirrorOn ? 'flex' : 'none';
+
+      if (!mirrorOn) {
+        resetZoom();
+        notify('Ekran paylaşımı kapatıldı');
+      } else {
+        notify('Ekran paylaşımı açıldı');
+      }
+      syncMirrorLoop();
+    }
+
+    function toggleScreenFullscreen() {
+      const card = document.getElementById('screenCard');
+      const fs = card.classList.toggle('fullscreen');
+      document.getElementById('screenFsTxt').textContent = fs ? 'Küçült' : 'Büyüt';
+      document.getElementById('screenFsBtn').classList.toggle('blue', fs);
+      clampZoomPan();
+      applyZoomTransform();
+    }
+
+    function shouldStreamScreen() {
+      return isAuthed && !!streamToken && mirrorOn && currentView === 'pad' && document.visibilityState === 'visible';
+    }
+
+    function stopScreenWs() {
+      if (wsScreen) {
+        try { wsScreen.onclose = null; wsScreen.close(); } catch {}
+        wsScreen = null;
+      }
+      fpsFrameTimes = [];
+    }
+
+    function syncMirrorLoop() {
+      if (!shouldStreamScreen()) {
+        stopScreenWs();
+        return;
+      }
+      if (wsScreen && (wsScreen.readyState === 0 || wsScreen.readyState === 1)) {
+        sendStreamConfig();
+        return;
+      }
+
+      const cfg = getStreamConfig();
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const url = `${proto}//${location.host}/ws-screen?token=${encodeURIComponent(streamToken)}&m=${cfg.m}&w=${cfg.w}&q=${cfg.q}`;
+      wsScreen = new WebSocket(url);
+      wsScreen.binaryType = 'blob';
+
+      wsScreen.onmessage = (e) => {
+        if (!shouldStreamScreen()) {
+          stopScreenWs();
+          return;
+        }
+        const blobUrl = URL.createObjectURL(e.data);
+        const img = document.getElementById('screenMirrorImg');
+        img.onload = () => {
+          if (prevBlobUrl) URL.revokeObjectURL(prevBlobUrl);
+          prevBlobUrl = blobUrl;
+          if (wsScreen && wsScreen.readyState === 1) wsScreen.send('1');
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(blobUrl);
+          if (wsScreen && wsScreen.readyState === 1) wsScreen.send('1');
+        };
+        img.src = blobUrl;
+
+        // Rolling 1-second FPS meter
+        const now = performance.now();
+        fpsFrameTimes.push(now);
+        while (fpsFrameTimes.length > 1 && now - fpsFrameTimes[0] > 1000) {
+          fpsFrameTimes.shift();
+        }
+        if (fpsFrameTimes.length >= 2) {
+          const span = (now - fpsFrameTimes[0]) / 1000;
+          const fps = Math.round((fpsFrameTimes.length - 1) / Math.max(0.1, span));
+          document.getElementById('fpsBadge').textContent = `${fps} FPS`;
+        }
+      };
+
+      wsScreen.onclose = () => {
+        wsScreen = null;
+        if (shouldStreamScreen()) {
+          setTimeout(syncMirrorLoop, 500);
+        }
+      };
+    }
+
+    // ---- Pinch-to-Zoom, Pan & Double-Tap Zoom ----
+    const screenStage = document.getElementById('screenStage');
+    const screenZoomLayer = document.getElementById('screenZoomLayer');
+    let lastWasHighZoom = false;
+
+    function clampZoomPan() {
+      if (zoomScale <= 1.01) {
+        zoomScale = 1;
+        zoomX = 0;
+        zoomY = 0;
+        return;
+      }
+      const r = screenStage.getBoundingClientRect();
+      const maxX = ((zoomScale - 1) * r.width) / 2;
+      const maxY = ((zoomScale - 1) * r.height) / 2;
+      zoomX = Math.max(-maxX, Math.min(maxX, zoomX));
+      zoomY = Math.max(-maxY, Math.min(maxY, zoomY));
+    }
+
+    function applyZoomTransform() {
+      screenZoomLayer.style.transform = `translate3d(${zoomX.toFixed(1)}px, ${zoomY.toFixed(1)}px, 0) scale(${zoomScale.toFixed(3)})`;
+      document.getElementById('zoomReadout').textContent = zoomScale.toFixed(1) + 'x';
+      document.getElementById('zoomHintBadge').textContent =
+        zoomScale > 1.02 ? 'Sürükle: gez · çift tık: sıfırla' : '2 parmak zoom · çift tık 2.5x';
+
+      const isHighZoom = zoomScale >= 1.6;
+      if (isHighZoom !== lastWasHighZoom) {
+        lastWasHighZoom = isHighZoom;
+        sendStreamConfig();
+      }
+    }
+
+    function resetZoom() {
+      zoomScale = 1;
+      zoomX = 0;
+      zoomY = 0;
+      applyZoomTransform();
+    }
+
+    function stepZoom(delta) {
+      zoomScale = Math.max(1, Math.min(6, Math.round((zoomScale + delta) * 10) / 10));
+      clampZoomPan();
+      applyZoomTransform();
+    }
+
+    let pinchStartDist = 0, pinchStartScale = 1;
+    let panStartX = 0, panStartY = 0, panOriginX = 0, panOriginY = 0;
+    let lastScreenTap = 0, screenTouchMoved = false;
+
+    function touchDist(t0, t1) {
+      return Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+    }
+
+    screenStage.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 2) {
+        screenTouchMoved = true;
+        pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+        pinchStartScale = zoomScale;
+        panStartX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        panStartY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        panOriginX = zoomX;
+        panOriginY = zoomY;
+      } else if (e.touches.length === 1) {
+        screenTouchMoved = false;
+        panStartX = e.touches[0].clientX;
+        panStartY = e.touches[0].clientY;
+        panOriginX = zoomX;
+        panOriginY = zoomY;
+      }
+    }, { passive: false });
+
+    screenStage.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        const d = touchDist(e.touches[0], e.touches[1]);
+        zoomScale = Math.max(1, Math.min(6, pinchStartScale * (d / pinchStartDist)));
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        zoomX = panOriginX + (midX - panStartX);
+        zoomY = panOriginY + (midY - panStartY);
+        clampZoomPan();
+        applyZoomTransform();
+      } else if (e.touches.length === 1) {
+        const dx = e.touches[0].clientX - panStartX;
+        const dy = e.touches[0].clientY - panStartY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) screenTouchMoved = true;
+        if (zoomScale > 1.01) {
+          zoomX = panOriginX + dx;
+          zoomY = panOriginY + dy;
+          clampZoomPan();
+          applyZoomTransform();
+        }
+      }
+    }, { passive: false });
+
+    screenStage.addEventListener('touchend', (e) => {
+      if (e.touches.length === 1) {
+        panStartX = e.touches[0].clientX;
+        panStartY = e.touches[0].clientY;
+        panOriginX = zoomX;
+        panOriginY = zoomY;
+        return;
+      }
+      if (e.touches.length === 0 && !screenTouchMoved) {
+        const now = Date.now();
+        if (now - lastScreenTap < 300) {
+          if (zoomScale > 1.05) {
+            resetZoom();
+          } else {
+            const r = screenStage.getBoundingClientRect();
+            const cx = panStartX - (r.left + r.width / 2);
+            const cy = panStartY - (r.top + r.height / 2);
+            zoomScale = 2.5;
+            zoomX = -cx * 1.4;
+            zoomY = -cy * 1.4;
+            clampZoomPan();
+            applyZoomTransform();
+          }
+          lastScreenTap = 0;
+        } else {
+          lastScreenTap = now;
+        }
+      }
+    });
+
+    let stageMouseDragging = false;
+    screenStage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      stepZoom(e.deltaY < 0 ? 0.25 : -0.25);
+    }, { passive: false });
+    screenStage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || zoomScale <= 1.01) return;
+      stageMouseDragging = true;
+      screenStage.setPointerCapture(e.pointerId);
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      panOriginX = zoomX;
+      panOriginY = zoomY;
+    });
+    screenStage.addEventListener('pointermove', (e) => {
+      if (!stageMouseDragging || e.pointerType !== 'mouse') return;
+      zoomX = panOriginX + (e.clientX - panStartX);
+      zoomY = panOriginY + (e.clientY - panStartY);
+      clampZoomPan();
+      applyZoomTransform();
+    });
+    screenStage.addEventListener('pointerup', () => { stageMouseDragging = false; });
+
+    // ============================================================
+    // DEDICATED TOUCHPAD (SEPARATE BELOW SCREEN)
+    // ============================================================
+    function setSens(val, btn) {
+      padGain = val;
+      btn.parentElement.querySelectorAll('.sens-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    const pad = document.getElementById('touchpad');
+    const glow = document.getElementById('touchGlow');
+    let startX = 0, startY = 0, lastX = 0, lastY = 0, startTime = 0, moved = false, touchCount = 0;
+    let lastTapEndTime = 0;
+    let tapDragPending = false;
+    let isPadDragging = false;
+    let tapHoldTimer = null;
+
+    function updateGlowXY(clientX, clientY) {
+      const r = pad.getBoundingClientRect();
+      glow.style.left = (clientX - r.left) + 'px';
+      glow.style.top = (clientY - r.top) + 'px';
+    }
+
+    function beginPadDrag() {
+      if (isPadDragging) return;
+      isPadDragging = true;
+      tapDragPending = false;
+      clearTimeout(tapHoldTimer);
+      pad.classList.add('dragging');
+      send({ cmd: 'mouse_down', button: 'left' });
+    }
+
+    function endPadDrag() {
+      clearTimeout(tapHoldTimer);
+      tapDragPending = false;
+      if (isPadDragging) {
+        isPadDragging = false;
+        pad.classList.remove('dragging');
+        send({ cmd: 'mouse_up', button: 'left' });
+      }
+    }
+
+    pad.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const tt = e.targetTouches;
+      if (!tt.length) return;
+      touchCount = tt.length;
+      startX = tt[0].clientX;
+      startY = tt[0].clientY;
+      lastX = startX;
+      lastY = startY;
+      startTime = Date.now();
+      moved = false;
+      updateGlowXY(lastX, lastY);
+      glow.classList.add('active');
+
+      // Double-tap & hold (2nd quick touch down) -> hold left click after 210ms or >6px drag
+      if (tt.length === 1 && Date.now() - lastTapEndTime < 340) {
+        tapDragPending = true;
+        clearTimeout(tapHoldTimer);
+        tapHoldTimer = setTimeout(() => {
+          if (tapDragPending) beginPadDrag();
+        }, 210);
+      } else if (tt.length > 1) {
+        endPadDrag();
+      }
+    }, { passive: false });
+
+    pad.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const tt = e.targetTouches;
+      if (!tt.length) return;
+      const t = tt[0];
+      updateGlowXY(t.clientX, t.clientY);
+      const totalDist = Math.hypot(t.clientX - startX, t.clientY - startY);
+      const dx = t.clientX - lastX;
+      const dy = t.clientY - lastY;
+
+      if (totalDist > 6) {
+        moved = true;
+        if (tapDragPending && tt.length === 1) {
+          beginPadDrag();
+        }
+      }
+      lastX = t.clientX;
+      lastY = t.clientY;
+
+      // Keep cursor steady inside 6px deadzone during a potential double-tap
+      if (tapDragPending && !moved) return;
+
+      if (tt.length === 2) {
+        send({ cmd: 'mouse_scroll', dy: Math.round(-dy * 4.5) });
+      } else if (tt.length === 1) {
+        const mx = Math.round(dx * padGain);
+        const my = Math.round(dy * padGain);
+        if (mx !== 0 || my !== 0) send({ cmd: 'mouse_move', dx: mx, dy: my });
+      }
+    }, { passive: false });
+
+    pad.addEventListener('touchend', (e) => {
+      const tt = e.targetTouches;
+      if (tt.length > 0) {
+        lastX = tt[0].clientX;
+        lastY = tt[0].clientY;
+        return;
+      }
+      glow.classList.remove('active');
+      if (isPadDragging) {
+        endPadDrag();
+        lastTapEndTime = 0;
+        return;
+      }
+      clearTimeout(tapHoldTimer);
+      const wasPending = tapDragPending;
+      tapDragPending = false;
+      if (!moved && Date.now() - startTime < 280) {
+        const btn = touchCount === 2 ? 'right' : 'left';
+        send({ cmd: 'mouse_click', button: btn });
+        lastTapEndTime = (btn === 'left' && !wasPending) ? Date.now() : 0;
+      } else {
+        lastTapEndTime = 0;
+      }
+    });
+
+    pad.addEventListener('touchcancel', () => {
+      glow.classList.remove('active');
+      endPadDrag();
+    });
+
+    // Dedicated Sol Tık / Sağ Tık hold buttons (work simultaneously with Touchpad!)
+    function bindMouseHoldButton(btnEl, buttonName) {
+      let holding = false;
+      function down(e) {
+        e.preventDefault();
+        if (holding) return;
+        holding = true;
+        btnEl.classList.add('holding');
+        send({ cmd: 'mouse_down', button: buttonName });
+      }
+      function up(e) {
+        if (e) e.preventDefault();
+        if (!holding) return;
+        holding = false;
+        btnEl.classList.remove('holding');
+        send({ cmd: 'mouse_up', button: buttonName });
+      }
+      btnEl.addEventListener('touchstart', down, { passive: false });
+      btnEl.addEventListener('touchend', up, { passive: false });
+      btnEl.addEventListener('touchcancel', up);
+      btnEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse') {
+          btnEl.setPointerCapture(e.pointerId);
+          down(e);
+        }
+      });
+      btnEl.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') up(e); });
+      btnEl.addEventListener('pointercancel', (e) => { if (e.pointerType === 'mouse') up(e); });
+    }
+    bindMouseHoldButton(document.getElementById('leftClickBtn'), 'left');
+    bindMouseHoldButton(document.getElementById('rightClickBtn'), 'right');
+
+    let padMouseDown = false;
+    pad.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      padMouseDown = true;
+      pad.setPointerCapture(e.pointerId);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      startTime = Date.now();
+      moved = false;
+      updateGlowXY(e.clientX, e.clientY);
+      glow.classList.add('active');
+    });
+    pad.addEventListener('pointermove', (e) => {
+      if (!padMouseDown || e.pointerType !== 'mouse') return;
+      updateGlowXY(e.clientX, e.clientY);
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5) moved = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      const mx = Math.round(dx * padGain);
+      const my = Math.round(dy * padGain);
+      if (mx !== 0 || my !== 0) send({ cmd: 'mouse_move', dx: mx, dy: my });
+    });
+    pad.addEventListener('pointerup', (e) => {
+      if (!padMouseDown || e.pointerType !== 'mouse') return;
+      padMouseDown = false;
+      glow.classList.remove('active');
+      if (!moved && Date.now() - startTime < 240) {
+        send({ cmd: 'mouse_click', button: e.button === 2 ? 'right' : 'left' });
+      }
+    });
+    pad.addEventListener('contextmenu', (e) => e.preventDefault());
+    pad.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      send({ cmd: 'mouse_scroll', dy: Math.round(-e.deltaY) });
+    }, { passive: false });
+
+    // ============================================================
+    // WINDOWS 11 VIRTUAL ON-SCREEN KEYBOARD (TR-Q)
+    // ============================================================
+    const oskMods = { shift: false, caps: false, ctrl: false, alt: false, win: false, altgr: false };
+
+    function trUpper(ch) {
+      if (ch === 'i') return 'İ';
+      if (ch === 'ı') return 'I';
+      return ch.toUpperCase();
+    }
+
+    const OSK_ROWS = [
+      [
+        { label: 'Esc', vk: 0x1B },
+        { label: 'F1', vk: 0x70 }, { label: 'F2', vk: 0x71 }, { label: 'F3', vk: 0x72 }, { label: 'F4', vk: 0x73 },
+        { label: 'F5', vk: 0x74 }, { label: 'F6', vk: 0x75 }, { label: 'F7', vk: 0x76 }, { label: 'F8', vk: 0x77 },
+        { label: 'F9', vk: 0x78 }, { label: 'F10', vk: 0x79 }, { label: 'F11', vk: 0x7A }, { label: 'F12', vk: 0x7B }
+      ],
+      [
+        { label: 'Ins', vk: 0x2D },
+        { label: 'Home', vk: 0x24 },
+        { label: 'PgUp', vk: 0x21, repeat: true },
+        { label: 'Del', vk: 0x2E, repeat: true },
+        { label: 'End', vk: 0x23 },
+        { label: 'PgDn', vk: 0x22, repeat: true },
+        { label: 'PrtSc', vk: 0x2C }
+      ],
+      [
+        { label: '"', shift: 'é', altgr: '<', vk: 0xC0 },
+        { label: '1', shift: '!', altgr: '>', vk: 0x31 },
+        { label: '2', shift: '\'', altgr: '£', vk: 0x32 },
+        { label: '3', shift: '^', altgr: '#', vk: 0x33 },
+        { label: '4', shift: '+', altgr: '$', vk: 0x34 },
+        { label: '5', shift: '%', altgr: '½', vk: 0x35 },
+        { label: '6', shift: '&', altgr: '', vk: 0x36 },
+        { label: '7', shift: '/', altgr: '{', vk: 0x37 },
+        { label: '8', shift: '(', altgr: '[', vk: 0x38 },
+        { label: '9', shift: ')', altgr: ']', vk: 0x39 },
+        { label: '0', shift: '=', altgr: '}', vk: 0x30 },
+        { label: '*', shift: '?', altgr: '\\', vk: 0xBD },
+        { label: '-', shift: '_', altgr: '|', vk: 0xBB },
+        { label: '⌫', vk: 0x08, cls: 'mod w-15', repeat: true }
+      ],
+      [
+        { label: 'Tab', vk: 0x09, cls: 'mod w-125' },
+        { label: 'q', letter: true, altgr: '@', vk: 0x51 },
+        { label: 'w', letter: true, vk: 0x57 },
+        { label: 'e', letter: true, altgr: '€', vk: 0x45 },
+        { label: 'r', letter: true, vk: 0x52 },
+        { label: 't', letter: true, altgr: '₺', vk: 0x54 },
+        { label: 'y', letter: true, vk: 0x59 },
+        { label: 'u', letter: true, vk: 0x55 },
+        { label: 'ı', letter: true, altgr: 'i', vk: 0x49 },
+        { label: 'o', letter: true, vk: 0x4F },
+        { label: 'p', letter: true, vk: 0x50 },
+        { label: 'ğ', letter: true, altgr: '¨', vk: 0xDB },
+        { label: 'ü', letter: true, altgr: '~', vk: 0xDD },
+        { label: '⏎', vk: 0x0D, cls: 'enter-k w-15' }
+      ],
+      [
+        { label: 'Caps', mod: 'caps', cls: 'mod w-15' },
+        { label: 'a', letter: true, altgr: 'æ', vk: 0x41 },
+        { label: 's', letter: true, altgr: 'ß', vk: 0x53 },
+        { label: 'd', letter: true, vk: 0x44 },
+        { label: 'f', letter: true, vk: 0x46 },
+        { label: 'g', letter: true, vk: 0x47 },
+        { label: 'h', letter: true, vk: 0x48 },
+        { label: 'j', letter: true, vk: 0x4A },
+        { label: 'k', letter: true, vk: 0x4B },
+        { label: 'l', letter: true, vk: 0x4C },
+        { label: 'ş', letter: true, altgr: '´', vk: 0xBA },
+        { label: 'i', letter: true, vk: 0xDE },
+        { label: ',', shift: ';', altgr: '`', vk: 0xBC }
+      ],
+      [
+        { label: 'Shift', mod: 'shift', cls: 'mod w-175' },
+        { label: '<', shift: '>', altgr: '|', vk: 0xE2 },
+        { label: 'z', letter: true, vk: 0x5A },
+        { label: 'x', letter: true, vk: 0x58 },
+        { label: 'c', letter: true, vk: 0x43 },
+        { label: 'v', letter: true, vk: 0x56 },
+        { label: 'b', letter: true, vk: 0x42 },
+        { label: 'n', letter: true, vk: 0x4E },
+        { label: 'm', letter: true, vk: 0x4D },
+        { label: 'ö', letter: true, vk: 0xBF },
+        { label: 'ç', letter: true, vk: 0xDC },
+        { label: '.', shift: ':', vk: 0xBE },
+        { label: '↑', vk: 0x26, cls: 'mod', repeat: true }
+      ],
+      [
+        { label: 'Ctrl', mod: 'ctrl', cls: 'mod w-125' },
+        { label: '⊞ Win', mod: 'win', cls: 'mod w-125' },
+        { label: 'Alt', mod: 'alt', cls: 'mod w-125' },
+        { label: 'Boşluk', ch: ' ', vk: 0x20, cls: 'w-space' },
+        { label: 'AltGr', mod: 'altgr', cls: 'mod w-125' },
+        { label: '←', vk: 0x25, cls: 'mod', repeat: true },
+        { label: '↓', vk: 0x28, cls: 'mod', repeat: true },
+        { label: '→', vk: 0x27, cls: 'mod', repeat: true }
+      ]
+    ];
+
+    function getKeyDisplayChar(k) {
+      if (k.mod || k.ch === ' ' || (!k.letter && !k.shift && !k.altgr)) return k.label;
+      if (oskMods.altgr && k.altgr) return k.altgr;
+      const upper = oskMods.shift !== oskMods.caps;
+      if (k.letter) return upper ? trUpper(k.label) : k.label;
+      if (oskMods.shift && k.shift) return k.shift;
+      return k.label;
+    }
+
+    function buildOsk() {
+      const board = document.getElementById('oskBoard');
+      board.innerHTML = '';
+      OSK_ROWS.forEach((row, rIdx) => {
+        const rowEl = document.createElement('div');
+        const extraCls = rIdx === 0 ? ' osk-fn-scroll' : (rIdx === 1 ? ' osk-nav-row' : '');
+        rowEl.className = 'osk-row' + extraCls;
+        row.forEach((k) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'osk-key' + (k.cls ? ' ' + k.cls : '');
+          btn.keyDef = k;
+
+          let repTimer = null, repInterval = null;
+          const stopRep = () => { clearTimeout(repTimer); clearInterval(repInterval); };
+
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            triggerOskKey(k);
+            if (k.repeat) {
+              stopRep();
+              repTimer = setTimeout(() => {
+                repInterval = setInterval(() => triggerOskKey(k), 65);
+              }, 360);
+            }
+          });
+          btn.addEventListener('pointerup', stopRep);
+          btn.addEventListener('pointercancel', stopRep);
+          btn.addEventListener('pointerleave', stopRep);
+
+          rowEl.appendChild(btn);
+        });
+        board.appendChild(rowEl);
+      });
+      refreshOskUI();
+    }
+
+    function refreshOskUI() {
+      document.querySelectorAll('#oskBoard .osk-key').forEach((btn) => {
+        const k = btn.keyDef;
+        if (!k) return;
+        btn.textContent = getKeyDisplayChar(k);
+        if (k.mod) btn.classList.toggle('active', !!oskMods[k.mod]);
+      });
+
+      const activeList = [];
+      if (oskMods.ctrl) activeList.push('Ctrl');
+      if (oskMods.win) activeList.push('Win');
+      if (oskMods.alt) activeList.push('Alt');
+      if (oskMods.shift) activeList.push('Shift');
+      if (oskMods.altgr) activeList.push('AltGr');
+      if (oskMods.caps) activeList.push('CAPS');
+      document.getElementById('oskModBadge').textContent = activeList.length ? activeList.join(' + ') : 'Hazır';
+    }
+
+    function triggerOskKey(k) {
+      if (k.mod) {
+        if (k.mod === 'win' && oskMods.win) {
+          oskMods.win = false;
+          send({ cmd: 'osk_key', vk: 0x5B });
+          notify('Başlat menüsü açıldı');
+          refreshOskUI();
+          return;
+        }
+        oskMods[k.mod] = !oskMods[k.mod];
+        if (k.mod === 'win' && oskMods.win) {
+          notify('Win seçili (Başlat için tekrar bas veya tuş seç)');
+        }
+        refreshOskUI();
+        return;
+      }
+
+      const hasShortcutMod = oskMods.ctrl || oskMods.alt || oskMods.win;
+      if (hasShortcutMod && k.vk) {
+        send({
+          cmd: 'osk_key',
+          vk: k.vk,
+          ctrl: oskMods.ctrl,
+          alt: oskMods.alt,
+          shift: oskMods.shift,
+          win: oskMods.win
+        });
+      } else if (k.ch === ' ') {
+        send({ cmd: 'osk_key', ch: ' ' });
+      } else if (k.letter || k.shift || k.altgr) {
+        send({ cmd: 'osk_key', ch: getKeyDisplayChar(k) });
+      } else if (k.vk) {
+        send({ cmd: 'osk_key', vk: k.vk, shift: oskMods.shift });
+      }
+
+      let changed = false;
+      ['shift', 'ctrl', 'alt', 'win', 'altgr'].forEach((m) => {
+        if (oskMods[m]) {
+          oskMods[m] = false;
+          changed = true;
+        }
+      });
+      if (changed) refreshOskUI();
+    }
+
+    buildOsk();
+
+    // ============================================================
+    // URL OPEN & CLIPBOARD PASTE TO PC
+    // ============================================================
+    function sendUrl() {
+      const inp = document.getElementById('urlInput');
+      let u = inp.value.trim();
+      if (!u) return;
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      send({ cmd: 'open_url', url: u });
+      inp.value = '';
+      notify('Link PC\'de açıldı');
+    }
+
+    function sendPasteText() {
+      const box = document.getElementById('pasteInput');
+      const txt = box.value;
+      if (!txt) {
+        notify('Önce kutucuğa metin yapıştır');
+        return;
+      }
+      send({ cmd: 'paste_text', text: txt });
+      box.value = '';
+      notify('PC panosuna kopyalandı ve yapıştırıldı');
+    }
+
+    // ============================================================
+    // INLINE iOS VERTICAL MIXER + EYE HIDE/PASSIVE SORTING
+    // ============================================================
+    function getIosSpeakerSvg(vol, muted) {
+      if (muted || vol === 0) {
+        return `<svg class="ico" style="width:17px;height:17px" viewBox="0 0 24 24">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="currentColor"/>
+          <line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>
+        </svg>`;
+      }
+      if (vol < 38) {
+        return `<svg class="ico" style="width:17px;height:17px" viewBox="0 0 24 24">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="currentColor"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>`;
+      }
+      return `<svg class="ico" style="width:17px;height:17px" viewBox="0 0 24 24">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="currentColor"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>`;
+    }
+
+    function getEyeSvg(isHidden) {
+      if (isHidden) {
+        return `<svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+          <line x1="1" y1="1" x2="23" y2="23"/>
+        </svg>`;
+      }
+      return `<svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>`;
+    }
+
+    function applyIosBarVisuals(barEl, vol, muted) {
+      const fill = barEl.querySelector('.ios-vfill');
+      const pctEl = barEl.querySelector('.ios-vpct');
+      const icoEl = barEl.querySelector('.ios-vico');
+      fill.style.height = vol + '%';
+      pctEl.textContent = muted ? 'Sessiz' : (vol + '%');
+      barEl.classList.toggle('muted', !!muted);
+      barEl.classList.toggle('bot-dark', vol >= 24);
+      barEl.classList.toggle('top-dark', vol >= 82);
+      icoEl.innerHTML = getIosSpeakerSvg(vol, muted);
+    }
+
+    function bindIosVerticalVolumeBar(barEl, callbacks) {
+      let active = false;
+      let lastSent = -1;
+
+      function updateFromClientY(clientY) {
+        const rect = barEl.getBoundingClientRect();
+        if (!rect.height) return;
+        const rawRatio = (rect.bottom - clientY) / rect.height;
+        const pct = Math.round(Math.max(0, Math.min(1, rawRatio)) * 100);
+
+        let stretchY = 0;
+        if (rawRatio > 1) stretchY = -Math.min(5, (rawRatio - 1) * 14);
+        else if (rawRatio < 0) stretchY = Math.min(5, -rawRatio * 14);
+        barEl.style.transform = `translateY(${stretchY.toFixed(1)}px) scale(1.06, 1.02)`;
+
+        if (pct !== lastSent) {
+          lastSent = pct;
+          callbacks.onInput(pct);
+        }
+      }
+
+      barEl.addEventListener('pointerdown', (e) => {
+        active = true;
+        lastSent = -1;
+        barEl.setPointerCapture(e.pointerId);
+        barEl.classList.add('dragging');
+        if (callbacks.onStart) callbacks.onStart();
+        updateFromClientY(e.clientY);
+      });
+
+      barEl.addEventListener('pointermove', (e) => {
+        if (!active) return;
+        updateFromClientY(e.clientY);
+      });
+
+      function finish() {
+        if (!active) return;
+        active = false;
+        barEl.classList.remove('dragging');
+        barEl.style.transform = '';
+        if (callbacks.onEnd) callbacks.onEnd();
+      }
+      barEl.addEventListener('pointerup', finish);
+      barEl.addEventListener('pointercancel', finish);
+    }
+
+    function toggleHideApp(appName) {
+      const key = String(appName || '').toLowerCase();
+      if (!key) return;
+      if (hiddenApps.has(key)) {
+        hiddenApps.delete(key);
+        notify(`${appName} tekrar aktif`);
+      } else {
+        hiddenApps.add(key);
+        notify(`${appName} pasife alındı`);
+      }
+      saveHiddenApps();
+      renderApps(lastAppsSnapshot);
+    }
+
+    function updateMutePill(btn, muted) {
+      btn.className = 'ios-mute-pill ' + (muted ? 'muted' : 'on');
+      btn.textContent = muted ? 'Kapalı' : 'Açık';
+    }
+
+    function renderApps(apps) {
+      const box = document.getElementById('appsList');
+      if (!apps.length) {
+        box.innerHTML = `<div class="empty-mixer">Aktif ses çıkışı olan uygulama yok</div>`;
+        return;
+      }
+
+      if (box.querySelector('.empty-mixer')) box.innerHTML = '';
+
+      const sorted = [...apps].sort((a, b) => {
+        const ha = hiddenApps.has(String(a.name).toLowerCase()) ? 1 : 0;
+        const hb = hiddenApps.has(String(b.name).toLowerCase()) ? 1 : 0;
+        return ha - hb;
+      });
+
+      const incomingPids = new Set(sorted.map(a => String(a.pid)));
+      box.querySelectorAll('.app-mixer-card').forEach(card => {
+        if (!incomingPids.has(card.dataset.pid)) card.remove();
+      });
+
+      sorted.forEach((app, idx) => {
+        const pidStr = String(app.pid);
+        const appKey = String(app.name || '').toLowerCase();
+        const isHidden = hiddenApps.has(appKey);
+        let card = box.querySelector(`.app-mixer-card[data-pid="${pidStr}"]`);
+
+        if (!card) {
+          card = document.createElement('div');
+          card.className = 'app-mixer-card';
+          card.dataset.pid = pidStr;
+
+          const iconInner = app.icon
+            ? `<img src="${app.icon}" alt="" />`
+            : `<svg class="ico" style="width:15px;height:15px;color:#60a5fa" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>`;
+
+          card.innerHTML = `
+            <div class="app-head-v">
+              <div class="app-squircle">${iconInner}</div>
+              <span class="app-title">${escapeHtml(app.name)}</span>
+            </div>
+            <div class="ios-vbar">
+              <div class="ios-vfill" style="height:${app.volume}%"></div>
+              <div class="ios-vpct">${app.volume}%</div>
+              <div class="ios-vico"></div>
+            </div>
+            <div class="mixer-foot">
+              <button class="ios-mute-pill" aria-label="Sesi Aç/Kapat"></button>
+              <button class="ios-eye-btn" aria-label="Gizle / Göster"></button>
+            </div>
+          `;
+
+          const vbar = card.querySelector('.ios-vbar');
+          const muteBtn = card.querySelector('.ios-mute-pill');
+          const eyeBtn = card.querySelector('.ios-eye-btn');
+
+          muteBtn.onclick = () => {
+            const currentlyMuted = vbar.classList.contains('muted');
+            const nextMuted = !currentlyMuted;
+            const curVol = parseInt(vbar.dataset.vol || '50', 10);
+            applyIosBarVisuals(vbar, curVol, nextMuted);
+            updateMutePill(muteBtn, nextMuted);
+            send({ cmd: 'set_app_mute', pid: app.pid, value: nextMuted });
+          };
+
+          eyeBtn.onclick = () => toggleHideApp(app.name);
+
+          bindIosVerticalVolumeBar(vbar, {
+            onStart: () => { draggingAppPid = app.pid; },
+            onEnd: () => { draggingAppPid = null; },
+            onInput: (v) => {
+              vbar.dataset.vol = String(v);
+              const wasMuted = vbar.classList.contains('muted');
+              if (wasMuted && v > 0) {
+                send({ cmd: 'set_app_mute', pid: app.pid, value: false });
+                updateMutePill(muteBtn, false);
+                applyIosBarVisuals(vbar, v, false);
+              } else {
+                applyIosBarVisuals(vbar, v, wasMuted);
+              }
+              send({ cmd: 'set_app_volume', pid: app.pid, value: v });
+            }
+          });
+
+          box.appendChild(card);
+        }
+
+        if (draggingAppPid === null && box.children[idx] !== card) {
+          box.insertBefore(card, box.children[idx] || null);
+        }
+
+        card.classList.toggle('is-hidden', isHidden);
+        card.querySelector('.ios-eye-btn').innerHTML = getEyeSvg(isHidden);
+
+        const vbar = card.querySelector('.ios-vbar');
+        const muteBtn = card.querySelector('.ios-mute-pill');
+        updateMutePill(muteBtn, !!app.muted);
+
+        if (draggingAppPid !== app.pid) {
+          vbar.dataset.vol = String(app.volume);
+          applyIosBarVisuals(vbar, app.volume, !!app.muted);
+        }
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function switchView(name, el) {
+      currentView = name;
+      const scCard = document.getElementById('screenCard');
+      if (name !== 'pad' && scCard.classList.contains('fullscreen')) {
+        toggleScreenFullscreen();
+      }
+      document.getElementById('mainScroll').classList.toggle('locked-fit', name === 'ctrl');
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('view-' + name).classList.add('active');
+      syncMirrorLoop();
+      syncTelemetryLoop();
+    }
+
+    // ============================================================
+    // REAL-TIME SYSTEM MONITOR & TASK MANAGER ENGINE (1 Hz Live)
+    // ============================================================
+    const HIST_LEN = 60;
+    const histCpu = new Array(HIST_LEN).fill(0);
+    const histGpu = new Array(HIST_LEN).fill(0);
+    const histRam = new Array(HIST_LEN).fill(0);
+    const histDisk = new Array(HIST_LEN).fill(0);
+    const histNetDown = new Array(HIST_LEN).fill(0);
+    const histNetUp = new Array(HIST_LEN).fill(0);
+
+    let telemetryTimer = null;
+    let procSortBy = 'cpu'; // 'cpu' | 'ram'
+    let latestProcesses = [];
+    let latestTotalRamMB = 32768;
+    let pendingKillPid = 0;
+
+    function shouldPollTelemetry() {
+      return isAuthed && ws && ws.readyState === 1 && currentView === 'mon' && document.visibilityState === 'visible';
+    }
+
+    function syncTelemetryLoop() {
+      clearInterval(telemetryTimer);
+      telemetryTimer = null;
+      if (!shouldPollTelemetry()) return;
+      send({ cmd: 'get_telemetry' });
+      telemetryTimer = setInterval(() => {
+        if (shouldPollTelemetry()) send({ cmd: 'get_telemetry' });
+      }, 1000);
+    }
+
+    function pushHist(arr, val) {
+      arr.push(val);
+      if (arr.length > HIST_LEN) arr.shift();
+    }
+
+    function formatRate(bps) {
+      const b = Math.max(0, Number(bps) || 0);
+      if (b >= 1073741824) return (b / 1073741824).toFixed(2) + ' GB/s';
+      if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB/s';
+      if (b >= 1024) return Math.round(b / 1024) + ' KB/s';
+      return Math.round(b) + ' B/s';
+    }
+
+    function formatUptime(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (d > 0) return `${d}g ${h}s ${m}dk`;
+      if (h > 0) return `${h}s ${m}dk`;
+      return `${m}dk`;
+    }
+
+    function setRingGauge(circleId, txtId, pct) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct || 0)));
+      const circ = 150.8; // 2 * pi * 24
+      const offset = circ - (clamped / 100) * circ;
+      document.getElementById(circleId).style.strokeDashoffset = offset.toFixed(2);
+      document.getElementById(txtId).textContent = clamped + '%';
+    }
+
+    function drawSparkline(lineId, areaId, data, maxVal, width, height) {
+      const max = Math.max(1, maxVal);
+      const step = width / Math.max(1, data.length - 1);
+      let dLine = '';
+      for (let i = 0; i < data.length; i++) {
+        const x = (i * step).toFixed(1);
+        const norm = Math.max(0, Math.min(1, data[i] / max));
+        const y = (height - 2 - norm * (height - 6)).toFixed(1);
+        dLine += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+      }
+      const dArea = `${dLine} L ${width} ${height} L 0 ${height} Z`;
+      document.getElementById(lineId).setAttribute('d', dLine);
+      document.getElementById(areaId).setAttribute('d', dArea);
+    }
+
+    function renderTelemetry(t) {
+      // 1) CPU
+      if (t.cpu) {
+        const cp = t.cpu;
+        pushHist(histCpu, cp.pct || 0);
+        setRingGauge('ringCpu', 'ringCpuTxt', cp.pct);
+        document.getElementById('ringCpuMain').textContent = `${cp.ghz} GHz`;
+        document.getElementById('ringCpuSub').textContent = `${cp.logicalCores} Çekirdek`;
+
+        document.getElementById('cpuModelTxt').textContent = cp.model || 'CPU';
+        document.getElementById('cpuBigPct').textContent = (cp.pct || 0) + '%';
+        document.getElementById('cpuGhzPill').textContent = `${cp.ghz} GHz`;
+        document.getElementById('cpuProcPill').textContent = `${t.processCount || 0} İşlem`;
+        document.getElementById('cpuUptimePill').textContent = `Açık: ${formatUptime(cp.uptimeSec)}`;
+        drawSparkline('sparkCpuLine', 'sparkCpuArea', histCpu, 100, 300, 78);
+
+        if (Array.isArray(cp.cores)) {
+          const grid = document.getElementById('cpuCoresGrid');
+          if (grid.children.length !== cp.cores.length) {
+            grid.innerHTML = '';
+            cp.cores.forEach((_, idx) => {
+              const cell = document.createElement('div');
+              cell.className = 'core-cell';
+              cell.innerHTML = `<div class="core-fill"></div><span class="core-lbl">C${idx + 1}</span><span class="core-val">0%</span>`;
+              grid.appendChild(cell);
+            });
+          }
+          cp.cores.forEach((v, idx) => {
+            const cell = grid.children[idx];
+            if (!cell) return;
+            cell.classList.toggle('high', v >= 75);
+            cell.querySelector('.core-fill').style.width = v + '%';
+            cell.querySelector('.core-val').textContent = v + '%';
+          });
+        }
+      }
+
+      // 2) GPU
+      if (t.gpu) {
+        const gp = t.gpu;
+        pushHist(histGpu, gp.pct || 0);
+        setRingGauge('ringGpu', 'ringGpuTxt', gp.pct);
+        document.getElementById('ringGpuMain').textContent = gp.tempC ? `${gp.tempC} °C` : 'Aktif';
+        document.getElementById('ringGpuSub').textContent = gp.powerW ? `${gp.powerW} W` : (gp.vramTotalGB ? `${gp.vramUsedGB}/${gp.vramTotalGB} GB` : 'GPU');
+
+        document.getElementById('gpuModelTxt').textContent = gp.name || 'Ekran Kartı';
+        document.getElementById('gpuBigPct').textContent = (gp.pct || 0) + '%';
+
+        const tempPill = document.getElementById('gpuTempPill');
+        tempPill.textContent = `Sıcaklık: ${gp.tempC || 0} °C`;
+        tempPill.className = 's-pill ' + (gp.tempC >= 78 ? 'hot' : gp.tempC >= 62 ? 'warm' : 'cool');
+
+        document.getElementById('gpuPowerPill').textContent = `Güç: ${gp.powerW || 0} W`;
+        document.getElementById('gpuFanPill').textContent = `Fan: %${gp.fanPct || 0}`;
+        document.getElementById('gpuClockPill').textContent = `${gp.clockMhz || 0} MHz`;
+
+        drawSparkline('sparkGpuLine', 'sparkGpuArea', histGpu, 100, 300, 78);
+
+        document.getElementById('gpuVramTxt').textContent = `${gp.vramUsedGB} / ${gp.vramTotalGB} GB (%${gp.vramPct || 0})`;
+        document.getElementById('gpuVramBar').style.width = (gp.vramPct || 0) + '%';
+      }
+
+      // 3) RAM
+      if (t.ram) {
+        const rm = t.ram;
+        latestTotalRamMB = Math.max(1024, (rm.totalGB || 16) * 1024);
+        pushHist(histRam, rm.pct || 0);
+        setRingGauge('ringRam', 'ringRamTxt', rm.pct);
+        document.getElementById('ringRamMain').textContent = `${rm.usedGB} GB`;
+        document.getElementById('ringRamSub').textContent = `Boş: ${rm.freeGB} GB`;
+
+        document.getElementById('ramSummaryTxt').textContent = `${rm.totalGB} GB Toplam · ${rm.freeGB} GB Kullanılabilir`;
+        document.getElementById('ramBigPct').textContent = (rm.pct || 0) + '%';
+        drawSparkline('sparkRamLine', 'sparkRamArea', histRam, 100, 300, 78);
+
+        document.getElementById('ramPhysTxt').textContent = `${rm.usedGB} / ${rm.totalGB} GB`;
+        document.getElementById('ramPhysBar').style.width = (rm.pct || 0) + '%';
+
+        const commitPct = rm.commitTotalGB > 0 ? Math.min(100, Math.round((rm.commitUsedGB / rm.commitTotalGB) * 100)) : 0;
+        document.getElementById('ramCommitTxt').textContent = `${rm.commitUsedGB} / ${rm.commitTotalGB} GB (%${commitPct})`;
+        document.getElementById('ramCommitBar').style.width = commitPct + '%';
+      }
+
+      // 4) Network
+      if (t.net) {
+        const nt = t.net;
+        pushHist(histNetDown, nt.downBps || 0);
+        pushHist(histNetUp, nt.upBps || 0);
+
+        const downStr = formatRate(nt.downBps);
+        const upStr = formatRate(nt.upBps);
+        document.getElementById('ringNetMain').textContent = `↓ ${downStr}`;
+
+        document.getElementById('netAdapterTxt').textContent = nt.adapter || 'Ethernet / Wi-Fi';
+        document.getElementById('netLinkPill').textContent = nt.linkMbps ? `${nt.linkMbps} Mbps Hat` : 'Bağlı';
+
+        const downMbps = ((nt.downBps || 0) * 8 / 1000000).toFixed(1);
+        const upMbps = ((nt.upBps || 0) * 8 / 1000000).toFixed(1);
+        document.getElementById('netDownTxt').textContent = downStr;
+        document.getElementById('netDownSub').textContent = `${downMbps} Mbps · Top: ${nt.totalRxGB} GB`;
+        document.getElementById('netUpTxt').textContent = upStr;
+        document.getElementById('netUpSub').textContent = `${upMbps} Mbps · Top: ${nt.totalTxGB} GB`;
+
+        const peakBps = Math.max(102400, ...histNetDown, ...histNetUp);
+        document.getElementById('netScaleTag').textContent = `Tepe: ${formatRate(peakBps)}`;
+        drawSparkline('sparkNetDownLine', 'sparkNetDownArea', histNetDown, peakBps, 300, 78);
+        drawSparkline('sparkNetUpLine', 'sparkNetUpArea', histNetUp, peakBps, 300, 78);
+      }
+
+      // 5) Disk
+      if (t.disk) {
+        const dk = t.disk;
+        pushHist(histDisk, dk.activePct || 0);
+        setRingGauge('ringDisk', 'ringDiskTxt', dk.activePct);
+        const rStr = formatRate(dk.readBps);
+        const wStr = formatRate(dk.writeBps);
+        document.getElementById('ringDiskSub').textContent = `G/Ç: ${formatRate((dk.readBps || 0) + (dk.writeBps || 0))}`;
+        document.getElementById('diskIoSummary').textContent = `Okuma: ${rStr} · Yazma: ${wStr}`;
+        document.getElementById('diskBigPct').textContent = (dk.activePct || 0) + '%';
+        drawSparkline('sparkDiskLine', 'sparkDiskArea', histDisk, 100, 300, 64);
+
+        if (Array.isArray(dk.drives)) {
+          const dBox = document.getElementById('drivesList');
+          if (dBox.children.length !== dk.drives.length) {
+            dBox.innerHTML = '';
+            dk.drives.forEach((drv) => {
+              const item = document.createElement('div');
+              item.className = 'drive-item';
+              item.innerHTML = `
+                <div class="prog-head">
+                  <span class="drive-tag"><span class="drive-badge">${escapeHtml(drv.name)}</span><span class="drv-used"></span></span>
+                  <span class="drv-free" style="color:var(--sub)"></span>
+                </div>
+                <div class="prog-track"><div class="prog-bar drv-bar"></div></div>
+              `;
+              dBox.appendChild(item);
+            });
+          }
+          dk.drives.forEach((drv, i) => {
+            const item = dBox.children[i];
+            if (!item) return;
+            item.querySelector('.drv-used').textContent = `${drv.usedGB} / ${drv.totalGB} GB (%${drv.pct})`;
+            item.querySelector('.drv-free').textContent = `${drv.freeGB} GB Boş`;
+            const bar = item.querySelector('.drv-bar');
+            bar.style.width = drv.pct + '%';
+            bar.style.background = drv.pct >= 90
+              ? 'linear-gradient(90deg,#dc2626,#f87171)'
+              : drv.pct >= 78
+              ? 'linear-gradient(90deg,#d97706,#fbbf24)'
+              : 'linear-gradient(90deg,#3b82f6,#38bdf8)';
+          });
+        }
+      }
+
+      // 6) Processes
+      if (Array.isArray(t.processes)) {
+        latestProcesses = t.processes;
+        renderProcessTable();
+      }
+    }
+
+    function setProcSort(mode) {
+      procSortBy = mode;
+      document.getElementById('sortCpuBtn').classList.toggle('active', mode === 'cpu');
+      document.getElementById('sortRamBtn').classList.toggle('active', mode === 'ram');
+      renderProcessTable();
+    }
+
+    function formatRamMB(mb) {
+      if (mb >= 1024) return (mb / 1024).toFixed(2) + ' GB';
+      return Math.round(mb) + ' MB';
+    }
+
+    function renderProcessTable() {
+      const box = document.getElementById('procTableList');
+      const q = (document.getElementById('procSearchInput').value || '').trim().toLowerCase();
+      let list = latestProcesses;
+      if (q) {
+        list = list.filter(p => String(p.name).toLowerCase().includes(q) || String(p.pid).includes(q));
+      }
+      list = [...list].sort((a, b) => {
+        if (procSortBy === 'ram') return (b.ramMB - a.ramMB) || (b.cpu - a.cpu);
+        return (b.cpu - a.cpu) || (b.ramMB - a.ramMB);
+      }).slice(0, 12);
+
+      const pids = new Set(list.map(p => String(p.pid)));
+      box.querySelectorAll('.tm-row').forEach(r => {
+        if (!pids.has(r.dataset.pid)) r.remove();
+      });
+
+      list.forEach((p, idx) => {
+        const pidStr = String(p.pid);
+        let row = box.querySelector(`.tm-row[data-pid="${pidStr}"]`);
+        if (!row) {
+          row = document.createElement('div');
+          row.className = 'tm-row';
+          row.dataset.pid = pidStr;
+
+          const icoHtml = p.icon
+            ? `<img src="${p.icon}" alt="" />`
+            : `<svg class="ico" style="width:15px;height:15px;color:#60a5fa" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>`;
+
+          row.innerHTML = `
+            <div class="tm-heat"></div>
+            <div class="tm-left">
+              <div class="tm-ico">${icoHtml}</div>
+              <div class="tm-names">
+                <span class="tm-name">${escapeHtml(p.name)}</span>
+                <span class="tm-pid">PID ${p.pid}</span>
+              </div>
+            </div>
+            <div class="tm-right">
+              <div class="tm-metrics">
+                <span class="tm-cpu">0%</span>
+                <span class="tm-ram">0 MB</span>
+              </div>
+              <button class="tm-kill" type="button">Sonlandır</button>
+            </div>
+          `;
+          row.querySelector('.tm-kill').onclick = () => askKillProcess(p.pid, p.name);
+          box.appendChild(row);
+        }
+
+        if (box.children[idx] !== row) {
+          box.insertBefore(row, box.children[idx] || null);
+        }
+
+        const cpuEl = row.querySelector('.tm-cpu');
+        cpuEl.textContent = `${p.cpu.toFixed(1)}% CPU`;
+        cpuEl.classList.toggle('hot', p.cpu >= 25);
+        row.querySelector('.tm-ram').textContent = formatRamMB(p.ramMB);
+
+        const heatPct = procSortBy === 'ram'
+          ? Math.min(100, (p.ramMB / Math.max(512, latestTotalRamMB * 0.25)) * 100)
+          : Math.min(100, p.cpu * 1.6);
+        row.querySelector('.tm-heat').style.width = heatPct.toFixed(1) + '%';
+      });
+    }
+
+    function askKillProcess(pid, name) {
+      pendingKillPid = pid;
+      document.getElementById('killSheetTitle').textContent = `${name} (PID ${pid}) sonlandırılsın mı?`;
+      document.getElementById('killSheet').classList.add('show');
+    }
+
+    function closeKillSheet() {
+      pendingKillPid = 0;
+      document.getElementById('killSheet').classList.remove('show');
+    }
+
+    function confirmKillProcess() {
+      if (pendingKillPid > 0) {
+        send({ cmd: 'kill_process', pid: pendingKillPid });
+      }
+      closeKillSheet();
+    }
+
+    setInterval(() => {
+      if (ws && ws.readyState === 1 && isAuthed) refreshState();
+    }, 5000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        connect();
+        refreshState();
+      }
+      syncMirrorLoop();
+      syncTelemetryLoop();
+    });
+
+    connect();
+  </script>
+</body>
+</html>
