@@ -75,3 +75,18 @@ iPhone / Tarayıcı (public/index.html)
 ```
 
 Teknik detaylar için [ARCHITECTURE.md](ARCHITECTURE.md) dosyasına bakabilirsin.
+
+---
+
+## Ekran Görüntüleri
+
+| PIN Kilit Ekranı | Kumanda & Mikser | Touchpad & Canlı Ekran | Windows Sanal Klavye | Canlı Sistem Monitörü |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/lock.png" width="180" alt="PIN Kilit Ekranı"/> | <img src="docs/screenshots/kumanda.png" width="180" alt="Kumanda ve Mikser"/> | <img src="docs/screenshots/touchpad.png" width="180" alt="Touchpad ve Canlı Ekran"/> | <img src="docs/screenshots/klavye.png" width="180" alt="Windows Sanal Klavye"/> | <img src="docs/screenshots/monitor.png" width="180" alt="Canlı Sistem Monitörü"/> |
+
+---
+
+## Güvenlik & Şeffaflık
+
+* **Sıfır Hazır `.exe`:** GitHub deposu ve ZIP paketi önceden derlenmiş hiçbir `.exe` içermez; tüm ikili dosyalar [Setup.bat](Setup.bat) çalıştırıldığında kendi bilgisayarınızdaki Windows `.NET` derleyicisiyle açık kaynak `.cs` dosyalarından üretilir.
+* **Yerel Ağ & PIN Koruması:** Yalnızca yerel Wi-Fi ağınızda çalışır ve iPhone tarzı 4 haneli PIN doğrulaması olmadan hiçbir komut kabul etmez.
